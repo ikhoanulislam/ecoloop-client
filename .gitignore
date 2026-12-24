@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# EcoLoop security
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+dist/
+.vercel/
+backups/
+*.backup
+*.v52-backup
+*.log

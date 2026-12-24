@@ -1,26 +1,819 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* EcoLoop Design Foundation */
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist), Arial, sans-serif;
 }
+
+::selection {
+  background: #bbf7d0;
+  color: #14532d;
+}
+
+button {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+
+/* ECOLOOP PREMIUM DESIGN */
+
+:root {
+  --eco-primary: #14532d;
+  --eco-accent: #22c55e;
+  --eco-heading: #14291c;
+  --eco-muted: #64748b;
+  --eco-surface: #f3f7f1;
+  --eco-border: #e2e8df;
+}
+
+body {
+  font-family: var(--font-geist), Arial, sans-serif;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a, button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid #15803d;
+  outline-offset: 4px;
+}
+
+section {
+  scroll-margin-top: 100px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f3f7f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #a3b9a5;
+  border-radius: 20px;
+}
+
+
+/* ECOLOOP 2.0 VISUAL SYSTEM */
+
+:root {
+  --eco-forest: #14532d;
+  --eco-green: #22c55e;
+  --eco-mint: #eaf5e9;
+  --eco-ink: #0f172a;
+  --eco-border: #dfe9df;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #bbf7d0;
+  color: #14532d;
+}
+
+button, a, input, select, textarea {
+  transition-property: background-color, color,
+    border-color, box-shadow, opacity, transform;
+  transition-duration: 220ms;
+  transition-timing-function: ease;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid #15803d;
+  outline-offset: 4px;
+}
+
+.eco-card {
+  border: 1px solid var(--eco-border);
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 4px 20px rgb(20 83 45 / 4%);
+  transition: transform .3s ease,
+    box-shadow .3s ease, border-color .3s ease;
+}
+
+.eco-card:hover {
+  transform: translateY(-5px);
+  border-color: #a7d8b0;
+  box-shadow: 0 18px 45px rgb(20 83 45 / 10%);
+}
+
+.eco-image {
+  overflow: hidden;
+}
+
+.eco-image img {
+  transition: transform .7s cubic-bezier(.2,.7,.2,1);
+}
+
+.eco-image:hover img {
+  transform: scale(1.055);
+}
+
+.eco-gradient {
+  background:
+    radial-gradient(ellipse at 90% 10%,
+      #d9f3d8 0%, transparent 45%),
+    linear-gradient(135deg, #f7fbf6, #edf5eb);
+}
+
+.eco-dot-pattern {
+  background-image: radial-gradient(
+    rgb(20 83 45 / 10%) 1px, transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+@keyframes eco-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.eco-float {
+  animation: eco-float 5s ease-in-out infinite;
+}
+
+@keyframes eco-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.eco-skeleton {
+  background: linear-gradient(
+    90deg, #edf2ed 25%, #f8faf8 50%, #edf2ed 75%
+  );
+  background-size: 200% 100%;
+  animation: eco-shimmer 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .eco-float, .eco-skeleton {
+    animation: none;
+  }
+
+  .eco-card, .eco-image img {
+    transition: none;
+  }
+
+  .eco-card:hover, .eco-image:hover img {
+    transform: none;
+  }
+}
+
+/* END ECOLOOP 2.0 VISUAL SYSTEM */
+
+
+@keyframes eco-enter {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.eco-enter {
+  animation: eco-enter .5s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-enter {
+    animation: none;
+  }
+}
+
+
+/* ECOLOOP 3.0 PHOTO EXPERIENCE */
+
+main img {
+  transition: transform 700ms cubic-bezier(.2,.7,.2,1);
+}
+
+main article:hover img {
+  transform: scale(1.055);
+}
+
+main article {
+  transition: box-shadow .35s ease,
+    border-color .35s ease;
+}
+
+main article:hover {
+  box-shadow: 0 18px 45px rgba(20,83,45,.09);
+}
+
+.eco-photo-frame {
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 24px;
+}
+
+.eco-photo-frame img {
+  transition: transform .8s ease;
+}
+
+.eco-photo-frame:hover img {
+  transform: scale(1.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main img,
+  main article,
+  .eco-photo-frame img {
+    transition: none;
+  }
+
+  main article:hover img,
+  .eco-photo-frame:hover img {
+    transform: none;
+  }
+}
+
+/* END ECOLOOP 3.0 PHOTO EXPERIENCE */
+
+
+/* ECOLOOP V4 DESIGN SYSTEM */
+
+:root {
+  --eco-primary: #14532d;
+  --eco-accent: #22c55e;
+  --eco-soft: #edf5eb;
+  --eco-dark: #10291b;
+}
+
+body {
+  font-family: var(--font-geist), Arial, sans-serif;
+}
+
+.eco-v4-card {
+  background: white;
+  border: 1px solid #e2ebe2;
+  border-radius: 24px;
+  box-shadow: 0 8px 30px #14532d08;
+  transition: transform .35s ease,
+              box-shadow .35s ease;
+}
+
+.eco-v4-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 20px 50px #14532d15;
+}
+
+.eco-v4-image {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.eco-v4-image img {
+  transition: transform .8s cubic-bezier(.2,.7,.2,1);
+}
+
+.eco-v4-image:hover img {
+  transform: scale(1.08);
+}
+
+.eco-v4-button {
+  transition: transform .25s ease,
+              box-shadow .25s ease;
+}
+
+.eco-v4-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px #14532d25;
+}
+
+.eco-v4-label {
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+
+.eco-v4-heading {
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.12;
+}
+
+.eco-v4-grid {
+  background-image: radial-gradient(
+    #14532d12 1px, transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+@keyframes eco-v4-line {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.eco-v4-line {
+  transform-origin: left;
+  animation: eco-v4-line 1.5s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-v4-card,
+  .eco-v4-button,
+  .eco-v4-image img {
+    transition: none;
+  }
+
+  .eco-v4-card:hover,
+  .eco-v4-button:hover,
+  .eco-v4-image:hover img {
+    transform: none;
+  }
+
+  .eco-v4-line {
+    animation: none;
+  }
+}
+
+/* END ECOLOOP V4 DESIGN SYSTEM */
+
+
+/* ECOLOOP V4 NAVIGATION */
+
+body > header,
+header:has(nav) {
+  backdrop-filter: blur(18px);
+  box-shadow: 0 4px 24px #14532d06;
+}
+
+header nav a {
+  position: relative;
+}
+
+header nav a::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #22c55e;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s ease;
+}
+
+header nav a:hover::after,
+header nav a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header nav a::after {
+    transition: none;
+  }
+}
+
+
+/* ECOLOOP V5 CORPORATE DESIGN */
+
+:root {
+  --corporate-forest: #123b2b;
+  --corporate-lime: #c4ee91;
+  --corporate-ivory: #f1f3ed;
+  --corporate-ink: #10221b;
+}
+
+.corp-container {
+  width: min(100% - 48px, 1320px);
+  margin-inline: auto;
+}
+
+.corp-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.corp-heading {
+  font-weight: 650;
+  letter-spacing: -.055em;
+  line-height: 1.06;
+}
+
+.corp-image {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.corp-image img {
+  transition: transform .85s cubic-bezier(.2,.7,.2,1);
+}
+
+.corp-image:hover img {
+  transform: scale(1.045);
+}
+
+.corp-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 24px;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 4px;
+  transition: background .25s, transform .25s;
+}
+
+.corp-button:hover {
+  transform: translateY(-2px);
+}
+
+.corp-primary {
+  background: #c4ee91;
+  color: #10221b;
+}
+
+.corp-primary:hover {
+  background: #d8f6b8;
+}
+
+.corp-dark {
+  background: #123b2b;
+  color: white;
+}
+
+.corp-dark:hover {
+  background: #20543d;
+}
+
+@media (max-width: 640px) {
+  .corp-container {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .corp-image img,
+  .corp-button {
+    transition: none;
+  }
+
+  .corp-image:hover img,
+  .corp-button:hover {
+    transform: none;
+  }
+}
+
+/* END ECOLOOP V5 CORPORATE DESIGN */
+
+
+/* ECOLOOP V5.2 RESPONSIVE POLISH */
+
+.eco-directory article {
+  border-radius: 8px;
+  box-shadow: none;
+  border-color: #dce5da;
+}
+
+.eco-directory article:hover {
+  box-shadow: 0 10px 30px rgb(18 59 43 / 8%);
+}
+
+.eco-directory dialog {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.eco-directory dialog::backdrop {
+  background: rgb(9 41 31 / 65%);
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 640px) {
+
+  .corp-heading {
+    overflow-wrap: break-word;
+  }
+
+  .corp-container {
+    width: calc(100% - 32px);
+  }
+
+  .corp-button {
+    min-height: 48px;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .dashboard-workspace {
+    padding: 16px;
+  }
+
+  .dashboard-workspace h1 {
+    font-size: 26px;
+  }
+
+  .dashboard-workspace input,
+  .dashboard-workspace select,
+  .dashboard-workspace textarea {
+    font-size: 16px;
+  }
+
+  .dashboard-workspace img {
+    max-width: 100%;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eco-directory article {
+    transition: none;
+  }
+}
+
+/* END ECOLOOP V5.2 RESPONSIVE POLISH */
+
+
+/* ECOLOOP SIGNATURE INTERACTIONS */
+
+.corp-button {
+  position: relative;
+  overflow: hidden;
+  transition: background .25s ease,
+              transform .25s ease,
+              box-shadow .25s ease;
+}
+
+.corp-button svg {
+  transition: transform .3s ease;
+}
+
+.corp-button:hover svg {
+  transform: translate(3px, -2px);
+}
+
+.corp-button:active {
+  transform: scale(.98);
+}
+
+.corp-image img {
+  transition: transform 1s cubic-bezier(.22,1,.36,1);
+}
+
+.corp-image:hover img {
+  transform: scale(1.055);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #28724d;
+  outline-offset: 4px;
+}
+
+::selection {
+  background: #c4ee91;
+  color: #123b2b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .corp-button,
+  .corp-button svg,
+  .corp-image img {
+    transition: none;
+  }
+
+  .corp-button:hover,
+  .corp-button:active,
+  .corp-button:hover svg,
+  .corp-image:hover img {
+    transform: none;
+  }
+}
+
+/* END ECOLOOP SIGNATURE INTERACTIONS */
+
+
+/* ECOLOOP SIGNATURE FINAL MOTION */
+
+.signature-hero-image {
+  animation: signature-hero-reveal 1.8s
+    cubic-bezier(.22,1,.36,1) both;
+}
+
+.signature-scroll {
+  animation: signature-scroll-float 2.5s ease-in-out infinite;
+}
+
+.signature-impact-background {
+  background: radial-gradient(
+    ellipse at 70% 30%,
+    #43805a,
+    #123b2b 65%,
+    #09291f
+  );
+  background-size: cover;
+  background-position: center;
+}
+
+#signature-services {
+  scroll-margin-top: 110px;
+}
+
+@keyframes signature-hero-reveal {
+  from {
+    opacity: .65;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes signature-scroll-float {
+  0%,100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-hero-image,
+  .signature-scroll {
+    animation: none;
+  }
+}
+
+/* END ECOLOOP SIGNATURE FINAL MOTION */
+
