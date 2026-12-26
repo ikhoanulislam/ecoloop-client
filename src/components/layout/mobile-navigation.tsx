@@ -12,7 +12,7 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { getDashboardRoute } from "@/types/auth";
 
-export default function MobileNavigation() {
+function MobileNavigationContent() {
 
   const pathname = usePathname();
   const { data: session, isPending } = authClient.useSession();
@@ -109,5 +109,16 @@ export default function MobileNavigation() {
       })}
 
     </nav>
+  );
+}
+
+
+import { Suspense as NavigationSuspense } from "react";
+
+export default function MobileNavigation() {
+  return (
+    <NavigationSuspense fallback={null}>
+      <MobileNavigationContent />
+    </NavigationSuspense>
   );
 }
