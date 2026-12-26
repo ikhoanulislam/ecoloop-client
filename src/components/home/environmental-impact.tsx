@@ -1,45 +1,108 @@
-﻿
-import Link from "next/link";
-import { ArrowUpRight, Leaf } from "lucide-react";
-import { SignatureReveal } from "@/components/animations/signature-motion";
+﻿import Link from "next/link";
+
+import {
+  Leaf,
+  Recycle,
+  Globe,
+  ArrowUpRight
+} from "lucide-react";
+
+import CircularEconomy from "@/components/home/circular-economy";
+import { ProReveal } from "@/components/design/pro-motion";
+
+const benefits = [
+  {
+    icon: Leaf,
+    title: "Less unnecessary waste",
+    text: "Encourage responsible separation and collection."
+  },
+  {
+    icon: Recycle,
+    title: "More material recovery",
+    text: "Give recyclable resources another useful life."
+  },
+  {
+    icon: Globe,
+    title: "Cleaner communities",
+    text: "Support a more sustainable local environment."
+  }
+];
 
 export default function EnvironmentalImpact() {
+
   return (
-    <section className="relative isolate overflow-hidden bg-[#123b2b]">
+    <section className="pro-section bg-[#f1f3ed]">
 
-      <div className="absolute inset-0 signature-impact-background"/>
+      <div className="pro-container">
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#09291f]/60 via-[#09291f]/75 to-[#09291f]/90"/>
+        <div className="grid items-center gap-16 lg:grid-cols-2">
 
-      <div className="corp-container relative py-24 text-center text-white lg:py-40">
+          <ProReveal>
 
-        <SignatureReveal>
+            <p className="pro-eyebrow text-[#28724d]">
+              Designed for a circular future
+            </p>
 
-          <Leaf size={40} className="mx-auto text-[#c4ee91]"/>
+            <h2 className="pro-heading mt-5 text-[#123b2b]">
+              Waste is not
+              <br/>
+              the end.
+            </h2>
 
-          <p className="corp-label mt-6 text-[#c4ee91]">
-            Small actions. Lasting change.
-          </p>
+            <p className="pro-description mt-6 max-w-xl">
+              The circular economy keeps valuable materials
+              in use for longer. EcoLoop connects responsible
+              collection with material recovery and recycling.
+            </p>
 
-          <h2 className="corp-heading mx-auto mt-6 max-w-4xl text-5xl md:text-7xl">
-            There is no planet B.
-          </h2>
+            <Link
+              href="/register"
+              className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-lg bg-[#123b2b] px-6 py-4 text-sm font-semibold text-white hover:bg-[#09291f]"
+            >
+              Be part of the change
+              <ArrowUpRight size={18}/>
+            </Link>
 
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-8 text-white/80">
-            Every responsible choice contributes to cleaner
-            communities and a more sustainable tomorrow.
-          </p>
+          </ProReveal>
 
-          <Link href="/register"
-            className="corp-button corp-primary mt-10">
-            Be part of the change
-            <ArrowUpRight size={20}/>
-          </Link>
+          <ProReveal delay={.15}>
 
-        </SignatureReveal>
+            <CircularEconomy/>
+
+          </ProReveal>
+
+        </div>
+
+        <div className="mt-16 grid gap-5 md:grid-cols-3">
+
+          {benefits.map(({ icon: Icon, title, text }, i) => (
+
+            <ProReveal key={title} delay={i * .12}>
+
+              <article className="pro-card h-full p-7">
+
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#e1ead9] text-[#123b2b]">
+                  <Icon size={25}/>
+                </span>
+
+                <h3 className="mt-5 text-lg font-semibold text-[#123b2b]">
+                  {title}
+                </h3>
+
+                <p className="mt-3 text-sm leading-7 text-[#64736b]">
+                  {text}
+                </p>
+
+              </article>
+
+            </ProReveal>
+
+          ))}
+
+        </div>
 
       </div>
+
     </section>
   );
 }
-

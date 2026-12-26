@@ -1,309 +1,338 @@
 ﻿"use client";
 
+import { useState, useEffect, useRef } from "react";
 import {
-  useState,
-  useEffect,
-  useRef
-} from "react";
-
-import {
-  Bot,
-  X,
-  Send,
-  Sparkles,
-  RotateCcw,
-  LoaderCircle,
-  ArrowUpRight
+  Sparkles, X, Send, RotateCcw,
+  Recycle, ArrowUpRight, LoaderCircle
 } from "lucide-react";
-
 import {
-  motion,
-  AnimatePresence,
-  useReducedMotion
+  motion, AnimatePresence, useReducedMotion
 } from "motion/react";
 
-import type { ChatMessage } from "@/types/chat";
-
-import {
-  WELCOME_MESSAGE,
-  SUGGESTED_QUESTIONS,
-  MAX_MESSAGE_LENGTH
-} from "@/features/ai/config";
-
-import { sendAIMessage } from "@/services/ai-service";
-
-const welcome: ChatMessage = {
-  id: "welcome",
-  role: "assistant",
-  content: WELCOME_MESSAGE,
+type Message = {
+  role: "user" | "assistant";
+  content: string;
 };
+
+const suggestions = [
+  "How do I recycle plastic?",
+  "How does waste pickup work?",
+  "How can I reduce household waste?",
+  "বর্জ্য কীভাবে আলাদা করব?"
+];
 
 export default function EcoAIChatbot() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] =
-    useState<ChatMessage[]>([welcome]);
-
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const launcherRef = useRef<HTMLButtonElement>(null);
-  const inputRef = useRef<HTMLTextAreaElement>(null);
-  const busyRef = useRef(false);
-
-  const reducedMotion = useReducedMotion();
+  const bottom = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const controller = useRef<AbortController | null>(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (open) {
-      bottomRef.current?.scrollIntoView({
-        behavior: reducedMotion ? "instant" : "smooth",
-      });
+    bottom.current?.scrollIntoView({
+      behavior: reduced ? "instant" : "smooth",
+      block: "nearest"
+    });
+  }, [messages, busy, error, reduced]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    field.current?.focus();
+
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        launcher.current?.focus();
+      }
     }
-  }, [messages, loading, error, open, reducedMotion]);
 
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
+    window.addEventListener("keydown", escape);
+
+    return () =>
+      window.removeEventListener("keydown", escape);
   }, [open]);
 
-  function closeChat() {
-    setOpen(false);
-    requestAnimationFrame(() =>
-      launcherRef.current?.focus()
-    );
-  }
+  useEffect(() => {
+    return () => controller.current?.abort();
+  }, []);
 
-  async function requestReply(history: ChatMessage[]) {
-    if (busyRef.current) return;
+  async function send(
+    value: string,
+    retry = false
+  ) {
+    const text = value.trim();
 
-    busyRef.current = true;
-    setLoading(true);
-    setError("");
-
-    try {
-      const reply = await sendAIMessage(
-        history.filter(message => message.id !== "welcome")
-      );
-
-      setMessages(previous => [
-        ...previous,
-        {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: reply,
-        },
-      ]);
-
-    } catch {
-      setError(
-        "EcoAI could not respond. Check your connection and try again."
-      );
-    } finally {
-      busyRef.current = false;
-      setLoading(false);
-    }
-  }
-
-  async function send(text: string) {
-    const content = text.trim();
-
-    if (!content ||
-        busyRef.current ||
-        content.length > MAX_MESSAGE_LENGTH) {
+    if (!text || text.length > 1000 || controller.current)
       return;
-    }
 
-    const next: ChatMessage[] = [
-      ...messages,
-      {
-        id: crypto.randomUUID(),
-        role: "user",
-        content,
-      },
-    ];
+    const next: Message[] = retry
+      ? messages
+      : [...messages, { role: "user", content: text }];
 
     setMessages(next);
     setInput("");
+    setError("");
+    setBusy(true);
 
-    await requestReply(next);
+    const request = new AbortController();
+    controller.current = request;
+
+    const timeout = setTimeout(
+      () => request.abort(), 30000
+    );
+
+    try {
+      const base = (
+        process.env.NEXT_PUBLIC_API_URL ||
+        "http://localhost:5000"
+      ).replace(/\/$/, "");
+
+      const history = next.slice(-12).map(message => ({
+        role: message.role,
+        content: message.content.slice(
+          0, message.role === "user" ? 1000 : 6000
+        )
+      }));
+
+      while (
+        history.length > 1 &&
+        history.reduce(
+          (sum, message) => sum + message.content.length, 0
+        ) > 18000
+      ) {
+        history.shift();
+      }
+
+      const response = await fetch(`${base}/api/ai/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ messages: history }),
+        signal: request.signal
+      });
+
+      if (response.status === 429) {
+        throw new Error(
+          "Too many requests. Please try again shortly."
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          "EcoAI is temporarily unavailable. Please try again."
+        );
+      }
+
+      const data = await response.json();
+
+      if (
+        !data.success ||
+        typeof data.reply !== "string" ||
+        !data.reply.trim()
+      ) {
+        throw new Error("EcoAI returned an invalid response.");
+      }
+
+      if (controller.current === request) {
+        setMessages(previous => [
+          ...previous,
+          { role: "assistant", content: data.reply }
+        ]);
+      }
+
+    } catch (err) {
+      if (controller.current === request) {
+        setError(
+          request.signal.aborted
+            ? "Request timed out. Please try again."
+            : err instanceof Error
+              ? err.message
+              : "Unable to connect to EcoAI."
+        );
+      }
+    } finally {
+      clearTimeout(timeout);
+
+      if (controller.current === request) {
+        controller.current = null;
+        setBusy(false);
+      }
+    }
   }
 
-  function resetChat() {
-    if (busyRef.current) return;
-
-    setMessages([welcome]);
+  function reset() {
+    controller.current?.abort();
+    controller.current = null;
+    setMessages([]);
     setInput("");
     setError("");
+    setBusy(false);
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-[80]">
+    <div className="eco-ai-root">
+
+      <motion.button
+        ref={launcher}
+        type="button"
+        aria-label="Open EcoAI assistant"
+        aria-expanded={open}
+        aria-controls="eco-ai-panel"
+        whileHover={reduced ? undefined : { scale: 1.05 }}
+        whileTap={reduced ? undefined : { scale: 0.96 }}
+        onClick={() => setOpen(value => !value)}
+        className="eco-ai-launcher"
+      >
+        {open ? <X size={24}/> : <Sparkles size={24}/>}
+        <span>EcoAI</span>
+      </motion.button>
 
       <AnimatePresence>
         {open && (
           <motion.section
-            role="dialog"
-            aria-label="EcoAI recycling assistant"
-            onKeyDown={event => {
-              if (event.key === "Escape") closeChat();
+            id="eco-ai-panel"
+            aria-label="EcoAI sustainability assistant"
+            initial={reduced ? false : {
+              opacity: 0, y: 16, scale: 0.98
             }}
-            initial={{
-              opacity: 0,
-              y: reducedMotion ? 0 : 20,
-              scale: reducedMotion ? 1 : 0.96,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-            }}
-            exit={{
-              opacity: 0,
-              y: reducedMotion ? 0 : 12,
-            }}
-            transition={{ duration: 0.2 }}
-            className="
-              fixed bottom-24 right-3
-              flex h-[min(650px,calc(100dvh-120px))]
-              w-[calc(100vw-24px)]
-              max-w-[400px] flex-col
-              overflow-hidden rounded-3xl
-              border border-green-100 bg-white
-              text-slate-900 shadow-2xl
-              sm:right-5
-            "
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.22 }}
+            className="eco-ai-panel"
           >
 
-            <header className="flex items-center gap-3 bg-[#14532d] p-5 text-white">
-
-              <div className="rounded-xl bg-white/15 p-3">
-                <Bot size={26} />
+            <header className="eco-ai-header">
+              <div className="eco-ai-brand-icon">
+                <Sparkles size={23}/>
               </div>
 
-              <div className="min-w-0 flex-1">
-                <h2 className="font-bold">EcoAI Assistant</h2>
-                <p className="mt-1 text-xs text-green-100">
-                  Smart recycling guidance
+              <div className="flex-1">
+                <h2 className="font-semibold">EcoAI</h2>
+                <p className="text-xs text-white/70">
+                  Sustainability assistant
                 </p>
               </div>
 
               <button
+                type="button"
                 aria-label="Reset conversation"
-                disabled={loading}
-                onClick={resetChat}
-                className="rounded-lg p-2 hover:bg-white/10 disabled:opacity-40"
+                onClick={reset}
               >
-                <RotateCcw size={18} />
+                <RotateCcw size={19}/>
               </button>
 
               <button
+                type="button"
                 aria-label="Close assistant"
-                onClick={closeChat}
-                className="rounded-lg p-2 hover:bg-white/10"
+                onClick={() => {
+                  setOpen(false);
+                  launcher.current?.focus();
+                }}
               >
-                <X size={20} />
+                <X size={22}/>
               </button>
             </header>
 
-            <div className="flex-1 overflow-y-auto bg-[#f7faf7] p-4">
+            <div className="eco-ai-messages" role="log"
+                 aria-live="polite">
 
-              <div
-                role="log"
-                aria-live="polite"
-                className="space-y-5"
-              >
-                {messages.map(message => (
-                  <div
-                    key={message.id}
-                    className={`flex items-start gap-2 ${
-                      message.role === "user"
-                        ? "justify-end"
-                        : "justify-start"
-                    }`}
-                  >
-                    {message.role === "assistant" && (
-                      <div className="shrink-0 rounded-xl bg-green-100 p-2 text-green-900">
-                        <Bot size={17} />
-                      </div>
-                    )}
+              {messages.length === 0 && (
+                <div className="eco-ai-welcome">
 
-                    <div className={`max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-4 py-3 text-sm leading-6 ${
-                      message.role === "user"
-                        ? "rounded-tr-sm bg-[#14532d] text-white"
-                        : "rounded-tl-sm border bg-white text-slate-700"
-                    }`}>
-                      {message.content}
-                    </div>
+                  <div className="eco-ai-welcome-icon">
+                    <Recycle size={30}/>
                   </div>
-                ))}
 
-                {loading && (
-                  <div className="flex items-center gap-3 text-sm text-green-800">
-                    <LoaderCircle
-                      size={20}
-                      className="motion-safe:animate-spin"
-                    />
-                    EcoAI is thinking...
-                  </div>
-                )}
+                  <h3>A greener future starts here.</h3>
 
-                {error && (
-                  <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-                    <p>{error}</p>
-
-                    <button
-                      onClick={() => requestReply(messages)}
-                      className="mt-3 font-semibold underline"
-                    >
-                      Try again
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              {messages.length === 1 && (
-                <div className="mt-6 space-y-2">
-                  <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Suggested questions
+                  <p>
+                    Ask me about recycling, waste sorting
+                    and sustainable living.
                   </p>
 
-                  {SUGGESTED_QUESTIONS.map(question => (
-                    <button
-                      key={question}
-                      disabled={loading}
-                      onClick={() => send(question)}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-green-100 bg-white p-3 text-left text-sm text-slate-700 transition hover:border-green-400"
-                    >
-                      {question}
+                  <div className="eco-ai-suggestions">
+                    {suggestions.map(question => (
+                      <button
+                        key={question}
+                        type="button"
+                        onClick={() => send(question)}
+                        disabled={busy}
+                      >
+                        <span>{question}</span>
+                        <ArrowUpRight size={15}/>
+                      </button>
+                    ))}
+                  </div>
 
-                      <ArrowUpRight
-                        size={15}
-                        className="shrink-0 text-green-800"
-                      />
-                    </button>
-                  ))}
                 </div>
               )}
 
-              <div ref={bottomRef} />
+              {messages.map((message, index) => (
+                <motion.div
+                  key={index}
+                  initial={reduced ? false : {
+                    opacity: 0, y: 6
+                  }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className={`eco-ai-message ${message.role}`}
+                >
+                  {message.content}
+                </motion.div>
+              ))}
+
+              {busy && (
+                <div className="eco-ai-thinking">
+                  <LoaderCircle size={17}
+                    className="animate-spin"/>
+                  EcoAI is thinking...
+                </div>
+              )}
+
+              {error && (
+                <div className="eco-ai-error" role="alert">
+                  <p>{error}</p>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      const last = messages.at(-1);
+                      if (last?.role === "user") {
+                        send(last.content, true);
+                      }
+                    }}
+                  >
+                    Try again
+                  </button>
+                </div>
+              )}
+
+              <div ref={bottom}/>
             </div>
 
-            <footer className="border-t bg-white p-4">
+            <footer className="eco-ai-footer">
 
               <form
+                className="eco-ai-input"
                 onSubmit={event => {
                   event.preventDefault();
                   send(input);
                 }}
-                className="flex items-end gap-2"
               >
                 <textarea
-                  ref={inputRef}
-                  aria-label="Message EcoAI"
-                  value={input}
+                  ref={field}
                   rows={2}
-                  maxLength={MAX_MESSAGE_LENGTH}
-                  placeholder="Ask about recycling..."
+                  maxLength={1000}
+                  value={input}
+                  aria-label="Ask EcoAI"
+                  placeholder="Ask EcoAI anything..."
                   onChange={event =>
                     setInput(event.target.value)
                   }
@@ -317,44 +346,27 @@ export default function EcoAIChatbot() {
                       send(input);
                     }
                   }}
-                  className="min-w-0 flex-1 resize-none rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-green-700"
                 />
 
                 <button
                   type="submit"
                   aria-label="Send message"
-                  disabled={!input.trim() || loading}
-                  className="rounded-xl bg-[#14532d] p-4 text-white transition hover:bg-green-800 disabled:opacity-40"
+                  disabled={busy || !input.trim()}
                 >
-                  <Send size={19} />
+                  <Send size={19}/>
                 </button>
               </form>
 
-              <p className="mt-3 text-center text-[10px] text-slate-500">
-                AI may make mistakes. Do not share sensitive information.
+              <p>
+                AI may make mistakes. Avoid sharing personal data.
               </p>
+
             </footer>
+
           </motion.section>
         )}
       </AnimatePresence>
 
-      <motion.button
-        ref={launcherRef}
-        whileHover={{ scale: reducedMotion ? 1 : 1.05 }}
-        whileTap={{ scale: reducedMotion ? 1 : 0.95 }}
-        onClick={() => open ? closeChat() : setOpen(true)}
-        aria-label={open ? "Close EcoAI" : "Open EcoAI"}
-        aria-expanded={open}
-        className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#14532d] text-white shadow-xl sm:h-16 sm:w-16"
-      >
-        {open ? <X size={27} /> : <Bot size={29} />}
-
-        {!open && (
-          <span className="absolute -right-1 -top-1 rounded-full border-2 border-white bg-green-500 p-1">
-            <Sparkles size={12} />
-          </span>
-        )}
-      </motion.button>
     </div>
   );
 }

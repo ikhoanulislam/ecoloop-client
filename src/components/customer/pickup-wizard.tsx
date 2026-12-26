@@ -1,24 +1,34 @@
 ﻿"use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+
 import {
   ArrowLeft,
   ArrowRight,
   Check,
-  MapPin,
+  CheckCircle2,
   CalendarDays,
-  Recycle,
+  MapPin,
+  Package,
   ClipboardCheck,
-  Upload,
+  Plus,
+  Minus,
+  UploadCloud,
   X,
+  Truck,
   Info
 } from "lucide-react";
-import { toast } from "sonner";
 
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion
+} from "motion/react";
+
+import { toast } from "sonner";
 import { demoCategories } from "@/data/waste-categories";
 import { demoServiceAreas } from "@/data/service-areas";
-import type { PickupDraft } from "@/types/pickup";
 
 import {
   wasteStepSchema,
@@ -27,45 +37,50 @@ import {
   pickupSchema
 } from "@/features/pickup/pickup-schema";
 
+import type { PickupDraft } from "@/types/pickup";
+
 const steps = [
-  { label: "Waste", icon: Recycle },
+  { label: "Materials", icon: Package },
   { label: "Location", icon: MapPin },
   { label: "Schedule", icon: CalendarDays },
-  { label: "Review", icon: ClipboardCheck },
+  { label: "Review", icon: ClipboardCheck }
 ];
 
-const timeSlots = [
+const slots = [
   { value: "09:00-12:00", label: "Morning", time: "9 AM - 12 PM" },
   { value: "12:00-15:00", label: "Afternoon", time: "12 PM - 3 PM" },
-  { value: "15:00-18:00", label: "Evening", time: "3 PM - 6 PM" },
+  { value: "15:00-18:00", label: "Evening", time: "3 PM - 6 PM" }
 ];
 
-const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 outline-none focus:border-green-700 focus:ring-4 focus:ring-green-100";
+const categories = demoCategories.filter(c => c.active);
+const areas = demoServiceAreas.filter(a => a.active);
 
-const currency = (amount: number) =>
+const money = (amount: number) =>
   new Intl.NumberFormat("en-BD", {
     style: "currency",
     currency: "BDT",
-    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
   }).format(amount);
 
 function localToday() {
-  const date = new Date();
+  const d = new Date();
 
   return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0")
   ].join("-");
 }
 
 export default function PickupWizard() {
+
+  const reduced = useReducedMotion();
+
   const [step, setStep] = useState(0);
-  const [error, setError] = useState("");
   const [today, setToday] = useState("");
-  const [image, setImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState("");
+  const [error, setError] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
 
   const [draft, setDraft] = useState<PickupDraft>({
     items: [],
@@ -73,624 +88,901 @@ export default function PickupWizard() {
     address: "",
     preferredDate: "",
     preferredTime: "",
-    description: "",
+    description: ""
   });
 
-  const categories = demoCategories.filter(c => c.active);
-  const areas = demoServiceAreas.filter(a => a.active);
-
   useEffect(() => {
+
     setToday(localToday());
 
-    const categoryId = new URLSearchParams(
+    const id = new URLSearchParams(
       window.location.search
     ).get("category");
 
-    if (demoCategories.some(c => c.id === categoryId && c.active)) {
+    if (id && categories.some(c => c.id === id)) {
+
       setDraft(previous => ({
         ...previous,
         items: previous.items.length
           ? previous.items
-          : [{ categoryId: categoryId!, estimatedWeight: 1 }],
+          : [{ categoryId: id, estimatedWeight: 1 }]
       }));
+
     }
+
   }, []);
 
   useEffect(() => {
-    if (!image) {
-      setImagePreview("");
+
+    if (!file) {
+      setPreview("");
       return;
     }
 
-    const url = URL.createObjectURL(image);
-    setImagePreview(url);
+    const url = URL.createObjectURL(file);
+
+    setPreview(url);
 
     return () => URL.revokeObjectURL(url);
-  }, [image]);
 
-  const totalWeight = draft.items.reduce(
-    (sum, item) => sum + item.estimatedWeight, 0
-  );
+  }, [file]);
 
-  const totalFee = draft.items.reduce((sum, item) => {
-    const category = categories.find(c => c.id === item.categoryId);
+  function updateWeight(id: string, weight: number) {
 
-    return sum + item.estimatedWeight * (category?.pricePerKg || 0);
-  }, 0);
+    if (!Number.isFinite(weight)) return;
 
-  function toggleCategory(categoryId: string) {
+    const safeWeight = Math.min(
+      1000,
+      Math.max(0, Math.round(weight * 10) / 10)
+    );
+
+    setDraft(previous => {
+
+      const remaining = previous.items.filter(
+        item => item.categoryId !== id
+      );
+
+      return {
+        ...previous,
+        items: safeWeight > 0
+          ? [
+              ...remaining,
+              { categoryId: id, estimatedWeight: safeWeight }
+            ]
+          : remaining
+      };
+
+    });
+
     setError("");
 
-    setDraft(previous => ({
-      ...previous,
-      items: previous.items.some(item => item.categoryId === categoryId)
-        ? previous.items.filter(item => item.categoryId !== categoryId)
-        : [...previous.items, { categoryId, estimatedWeight: 1 }],
-    }));
   }
 
-  function updateWeight(categoryId: string, weight: number) {
-    setDraft(previous => ({
-      ...previous,
-      items: previous.items.map(item =>
-        item.categoryId === categoryId
-          ? { ...item, estimatedWeight: weight }
-          : item
-      ),
-    }));
-  }
+  const totalWeight = draft.items.reduce(
+    (sum, item) => sum + item.estimatedWeight,
+    0
+  );
 
-  function handleImage(file?: File) {
-    if (!file) return;
+  const estimatedFee = draft.items.reduce((sum, item) => {
 
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast.error("Select a JPG, PNG or WebP image.");
+    const category = categories.find(
+      c => c.id === item.categoryId
+    );
+
+    return sum +
+      item.estimatedWeight * (category?.pricePerKg ?? 0);
+
+  }, 0);
+
+  function selectImage(image?: File) {
+
+    if (!image) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(image.type)) {
+      toast.error("Please select a JPG, PNG or WebP image.");
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (image.size > 5 * 1024 * 1024) {
       toast.error("Image must be smaller than 5 MB.");
       return;
     }
 
-    setImage(file);
+    setFile(image);
+
   }
 
-  function nextStep() {
+  function validateStep() {
+
     setError("");
 
     const result =
       step === 0
-        ? wasteStepSchema.safeParse(draft.items)
+        ? wasteStepSchema.safeParse(draft)
         : step === 1
           ? locationStepSchema.safeParse(draft)
-          : scheduleStepSchema.safeParse(draft);
+          : step === 2
+            ? scheduleStepSchema.safeParse(draft)
+            : pickupSchema.safeParse(draft);
 
     if (!result.success) {
-      setError(result.error.issues[0]?.message || "Check your information.");
-      return;
+
+      setError(
+        result.error.issues[0]?.message ||
+        "Please complete the required information."
+      );
+
+      return false;
+
     }
 
-    if (step === 1 && !areas.some(a => a.id === draft.areaId)) {
-      setError("Select an available service area.");
-      return;
+    if (step === 0 || step === 3) {
+
+      if (!draft.items.every(item =>
+        categories.some(c => c.id === item.categoryId)
+      )) {
+        setError("Please select available materials.");
+        return false;
+      }
+
     }
 
-    if (step === 2 && draft.preferredDate < localToday()) {
-      setError("Pickup date cannot be in the past.");
-      return;
+    if (step === 1 || step === 3) {
+
+      if (!areas.some(area => area.id === draft.areaId)) {
+        setError("Please select an available service area.");
+        return false;
+      }
+
     }
 
-    setStep(previous => Math.min(previous + 1, 3));
+    if (step >= 2 && draft.preferredDate < localToday()) {
+
+      setError("Please select today or a future date.");
+      return false;
+
+    }
+
+    return true;
+
   }
 
-  function submitRequest() {
-    const result = pickupSchema.safeParse(draft);
+  function next() {
 
-    if (!result.success) {
-      toast.error(result.error.issues[0]?.message || "Invalid request");
-      return;
+    if (!validateStep()) return;
+
+    if (step < 3) {
+
+      setStep(previous => previous + 1);
+
+    } else {
+
+      toast.info(
+        "Request validated. Submission requires backend integration."
+      );
+
     }
 
-    if (draft.preferredDate < localToday()) {
-      toast.error("Select a valid pickup date.");
-      return;
-    }
+  }
 
-    toast.info(
-      "Request validated. Submission will be enabled after backend integration."
-    );
+  function goBack() {
+
+    setError("");
+    setStep(previous => Math.max(0, previous - 1));
+
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
+    <div className="mx-auto max-w-[1200px]">
 
-      <div>
-        <p className="text-xs font-bold tracking-widest text-green-700">
-          COLLECTION SERVICE
+      <div className="mb-8 rounded-[24px] bg-[#123b2b] p-7 text-white md:p-10">
+
+        <div className="flex items-center gap-4">
+
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#c4ee91] text-[#123b2b]">
+            <Truck size={28}/>
+          </span>
+
+          <div>
+
+            <p className="text-xs font-medium uppercase tracking-widest text-[#c4ee91]">
+              EcoLoop collection
+            </p>
+
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-4xl">
+              Request a pickup.
+            </h1>
+
+          </div>
+
+        </div>
+
+        <p className="mt-5 text-sm leading-7 text-white/75">
+          Four simple steps to responsible waste collection.
         </p>
 
-        <h2 className="mt-3 text-3xl font-bold md:text-4xl">
-          Request Waste Pickup
-        </h2>
-
-        <p className="mt-3 text-slate-600">
-          Schedule a collection in four simple steps.
-        </p>
       </div>
 
-      <div className="grid grid-cols-4 gap-2 rounded-2xl border bg-white p-4 md:p-6">
-        {steps.map(({ label, icon: Icon }, index) => (
-          <div key={label} className="flex flex-col items-center gap-3 text-center">
-            <div className={`flex h-11 w-11 items-center justify-center rounded-full ${
-              index <= step
-                ? "bg-[#14532d] text-white"
-                : "bg-slate-100 text-slate-400"
+      {/* PROGRESS */}
+
+      <div className="mb-8 grid grid-cols-4 gap-2 rounded-2xl border border-slate-200 bg-white p-4 md:p-6">
+
+        {steps.map(({ label, icon: Icon }, i) => (
+
+          <div key={label} className="text-center">
+
+            <div className={`mx-auto grid h-10 w-10 place-items-center rounded-full ${
+              i <= step
+                ? "bg-[#123b2b] text-white"
+                : "bg-[#f1f3ed] text-slate-500"
             }`}>
-              {index < step ? <Check size={20} /> : <Icon size={20} />}
+
+              {i < step
+                ? <Check size={19}/>
+                : <Icon size={19}/>
+              }
+
             </div>
 
-            <span className={`text-xs font-semibold sm:text-sm ${
-              index === step ? "text-green-900" : "text-slate-500"
-            }`}>
+            <p
+              aria-current={i === step ? "step" : undefined}
+              className="mt-3 text-[11px] font-semibold md:text-sm"
+            >
               {label}
-            </span>
+            </p>
+
+            <div className={`mt-4 h-1 rounded-full ${
+              i <= step ? "bg-[#28724d]" : "bg-slate-100"
+            }`}/>
+
           </div>
+
         ))}
+
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_320px]">
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_330px]">
 
-        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 md:p-8">
+        <section className="min-w-0 rounded-[24px] border border-slate-200 bg-white p-5 md:p-8">
 
-          {step === 0 && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-2xl font-bold">
-                  Select waste categories
-                </h3>
+          <AnimatePresence mode="wait">
 
-                <p className="mt-2 text-sm text-slate-500">
-                  Choose one or more categories and enter estimated weights.
-                </p>
-              </div>
+            <motion.div
+              key={step}
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduced ? 0 : .22 }}
+            >
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                {categories.map(category => {
-                  const item = draft.items.find(
-                    i => i.categoryId === category.id
-                  );
+              {/* MATERIALS */}
 
-                  return (
-                    <article
-                      key={category.id}
-                      className={`overflow-hidden rounded-2xl border-2 ${
-                        item
-                          ? "border-green-700"
-                          : "border-slate-100"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        aria-pressed={Boolean(item)}
-                        onClick={() => toggleCategory(category.id)}
-                        className="block w-full text-left"
-                      >
-                        <div className="relative aspect-[16/9] bg-green-50">
-                          <Image
-                            src={category.image}
-                            alt={category.name}
-                            fill
-                            sizes="(max-width: 640px) 100vw, 400px"
-                            className="object-cover"
-                          />
+              {step === 0 && (
 
-                          <div className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full ${
-                            item
-                              ? "bg-green-800 text-white"
-                              : "border bg-white"
-                          }`}>
-                            {item && <Check size={18} />}
-                          </div>
-                        </div>
+                <>
 
-                        <div className="p-4">
-                          <h4 className="font-bold">{category.name}</h4>
+                  <h2 className="text-2xl font-semibold tracking-tight text-[#123b2b]">
+                    What are we collecting?
+                  </h2>
 
-                          <p className="mt-2 text-sm font-semibold text-green-800">
-                            {currency(category.pricePerKg)} / kg
-                          </p>
-                        </div>
-                      </button>
+                  <p className="mt-2 text-sm text-slate-500">
+                    Select your materials and estimated weight.
+                  </p>
 
-                      {item && (
-                        <div className="border-t bg-green-50 p-4">
-                          <label
-                            htmlFor={`weight-${category.id}`}
-                            className="mb-2 block text-xs font-semibold"
-                          >
-                            Estimated weight (kg)
-                          </label>
+                  <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                          <input
-                            id={`weight-${category.id}`}
-                            type="number"
-                            min="0.1"
-                            max="1000"
-                            step="0.1"
-                            value={item.estimatedWeight || ""}
-                            onChange={e => updateWeight(
-                              category.id,
-                              Number(e.target.value)
+                    {categories.map(category => {
+
+                      const weight = draft.items.find(
+                        item => item.categoryId === category.id
+                      )?.estimatedWeight ?? 0;
+
+                      return (
+
+                        <article
+                          key={category.id}
+                          className={`overflow-hidden rounded-2xl border-2 transition-colors ${
+                            weight > 0
+                              ? "border-[#28724d] bg-[#f8fbf5]"
+                              : "border-slate-100"
+                          }`}
+                        >
+
+                          <div className="relative aspect-[16/9] overflow-hidden bg-[#f1f3ed]">
+
+                            <Image
+                              src={category.image}
+                              alt={category.name}
+                              fill
+                              sizes="(max-width:640px) 100vw, 350px"
+                              className="object-cover"
+                            />
+
+                            {weight > 0 && (
+
+                              <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[#123b2b] text-white">
+                                <Check size={18}/>
+                              </span>
+
                             )}
-                            className={inputClass}
-                          />
-                        </div>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
 
-              <div>
-                <label htmlFor="description" className="mb-2 block text-sm font-semibold">
-                  Additional details (optional)
-                </label>
+                          </div>
 
-                <textarea
-                  id="description"
-                  rows={4}
-                  maxLength={1000}
-                  value={draft.description}
-                  onChange={e => setDraft(previous => ({
-                    ...previous,
-                    description: e.target.value
-                  }))}
-                  placeholder="Tell us anything useful about your waste..."
-                  className={inputClass}
-                />
-              </div>
+                          <div className="p-4">
 
-              <div>
-                <p className="mb-3 text-sm font-semibold">
-                  Waste photo (optional)
-                </p>
+                            <h3 className="font-semibold text-[#123b2b]">
+                              {category.name}
+                            </h3>
 
-                {imagePreview ? (
-                  <div className="relative aspect-video max-w-sm overflow-hidden rounded-2xl border">
-                    <Image
-                      src={imagePreview}
-                      alt="Selected waste preview"
-                      fill
-                      unoptimized
-                      className="object-cover"
+                            <p className="mt-2 text-xs text-slate-500">
+                              {money(category.pricePerKg)} / kg
+                            </p>
+
+                            <div className="mt-5 flex items-center gap-2">
+
+                              <button
+                                type="button"
+                                aria-label={`Decrease ${category.name} weight`}
+                                disabled={weight === 0}
+                                onClick={() => updateWeight(category.id, weight - 1)}
+                                className="pickup-weight-button"
+                              >
+                                <Minus size={18}/>
+                              </button>
+
+                              <input
+                                type="number"
+                                aria-label={`${category.name} weight in kilograms`}
+                                min={0}
+                                max={1000}
+                                step={0.1}
+                                value={weight}
+                                onChange={event => updateWeight(
+                                  category.id,
+                                  Number(event.target.value)
+                                )}
+                                className="min-w-0 w-full rounded-lg border border-slate-200 p-2 text-center text-sm"
+                              />
+
+                              <span className="text-xs text-slate-500">
+                                kg
+                              </span>
+
+                              <button
+                                type="button"
+                                aria-label={`Increase ${category.name} weight`}
+                                disabled={weight >= 1000}
+                                onClick={() => updateWeight(category.id, weight + 1)}
+                                className="pickup-weight-button"
+                              >
+                                <Plus size={18}/>
+                              </button>
+
+                            </div>
+
+                          </div>
+
+                        </article>
+
+                      );
+
+                    })}
+
+                  </div>
+
+                  <div className="mt-8">
+
+                    <label htmlFor="pickup-description" className="pickup-label">
+                      Additional notes (optional)
+                    </label>
+
+                    <textarea
+                      id="pickup-description"
+                      value={draft.description}
+                      maxLength={1000}
+                      onChange={event => setDraft(previous => ({
+                        ...previous,
+                        description: event.target.value
+                      }))}
+                      placeholder="Anything we should know about your waste?"
+                      className="pickup-field min-h-28"
                     />
 
-                    <button
-                      type="button"
-                      aria-label="Remove selected image"
-                      onClick={() => setImage(null)}
-                      className="absolute right-3 top-3 rounded-full bg-white p-2 shadow"
-                    >
-                      <X size={20} />
-                    </button>
                   </div>
-                ) : (
-                  <label className="flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center hover:bg-green-50">
-                    <Upload size={28} className="text-green-800" />
 
-                    <span className="mt-3 text-sm font-semibold">
-                      Click to upload a photo
-                    </span>
+                  <div className="mt-6">
 
-                    <span className="mt-2 text-xs text-slate-500">
-                      JPG, PNG or WebP - maximum 5 MB
-                    </span>
+                    <p className="pickup-label">
+                      Waste photograph (optional)
+                    </p>
+
+                    {preview ? (
+
+                      <div className="relative h-48 overflow-hidden rounded-xl bg-[#f1f3ed]">
+
+                        <Image
+                          src={preview}
+                          alt="Selected waste photograph"
+                          fill
+                          unoptimized
+                          className="object-contain"
+                        />
+
+                        <button
+                          type="button"
+                          aria-label="Remove photograph"
+                          onClick={() => setFile(null)}
+                          className="absolute right-3 top-3 rounded-full bg-white p-2 shadow"
+                        >
+                          <X size={18}/>
+                        </button>
+
+                      </div>
+
+                    ) : (
+
+                      <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-[#123b2b]/20 bg-[#f8faf6] p-8 text-center">
+
+                        <UploadCloud size={32} className="text-[#28724d]"/>
+
+                        <span className="text-sm font-semibold">
+                          Choose a waste photograph
+                        </span>
+
+                        <span className="text-xs text-slate-500">
+                          JPG, PNG or WebP - maximum 5 MB
+                        </span>
+
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="sr-only"
+                          onChange={event => selectImage(
+                            event.target.files?.[0]
+                          )}
+                        />
+
+                      </label>
+
+                    )}
+
+                  </div>
+
+                </>
+
+              )}
+
+              {/* LOCATION */}
+
+              {step === 1 && (
+
+                <>
+
+                  <h2 className="text-2xl font-semibold text-[#123b2b]">
+                    Where should we collect?
+                  </h2>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    Choose your service area and collection address.
+                  </p>
+
+                  <div className="mt-8 space-y-6">
+
+                    <div>
+
+                      <label htmlFor="area" className="pickup-label">
+                        Service area
+                      </label>
+
+                      <select
+                        id="area"
+                        value={draft.areaId}
+                        onChange={event => setDraft(previous => ({
+                          ...previous,
+                          areaId: event.target.value
+                        }))}
+                        className="pickup-field"
+                      >
+
+                        <option value="">Select service area</option>
+
+                        {areas.map(area => (
+                          <option key={area.id} value={area.id}>
+                            {area.name}
+                          </option>
+                        ))}
+
+                      </select>
+
+                    </div>
+
+                    <div>
+
+                      <label htmlFor="address" className="pickup-label">
+                        Collection address
+                      </label>
+
+                      <textarea
+                        id="address"
+                        value={draft.address}
+                        maxLength={500}
+                        onChange={event => setDraft(previous => ({
+                          ...previous,
+                          address: event.target.value
+                        }))}
+                        placeholder="House, road, area and nearby landmark"
+                        className="pickup-field min-h-32"
+                      />
+
+                    </div>
+
+                    <div className="flex gap-3 rounded-xl bg-[#f1f3ed] p-5 text-sm text-[#123b2b]">
+
+                      <MapPin size={22} className="shrink-0"/>
+
+                      Provide a clear address so the assigned
+                      operator can locate your pickup point.
+
+                    </div>
+
+                  </div>
+
+                </>
+
+              )}
+
+              {/* SCHEDULE */}
+
+              {step === 2 && (
+
+                <>
+
+                  <h2 className="text-2xl font-semibold text-[#123b2b]">
+                    When works for you?
+                  </h2>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    Choose your preferred collection date and time.
+                  </p>
+
+                  <div className="mt-8">
+
+                    <label htmlFor="pickup-date" className="pickup-label">
+                      Preferred date
+                    </label>
 
                     <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      className="sr-only"
-                      onChange={e => handleImage(e.target.files?.[0])}
-                    />
-                  </label>
-                )}
-              </div>
-            </div>
-          )}
-
-          {step === 1 && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-2xl font-bold">Pickup location</h3>
-                <p className="mt-2 text-sm text-slate-500">
-                  Tell us where the waste should be collected.
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="area" className="mb-2 block text-sm font-semibold">
-                  Service area
-                </label>
-
-                <select
-                  id="area"
-                  value={draft.areaId}
-                  onChange={e => setDraft(previous => ({
-                    ...previous,
-                    areaId: e.target.value
-                  }))}
-                  className={inputClass}
-                >
-                  <option value="">Select service area</option>
-
-                  {areas.map(area => (
-                    <option key={area.id} value={area.id}>
-                      {area.name}
-                    </option>
-                  ))}
-                </select>
-
-                <p className="mt-2 text-xs text-slate-500">
-                  Preview service areas. Live availability will come from the server.
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="address" className="mb-2 block text-sm font-semibold">
-                  Complete pickup address
-                </label>
-
-                <textarea
-                  id="address"
-                  rows={5}
-                  maxLength={500}
-                  value={draft.address}
-                  onChange={e => setDraft(previous => ({
-                    ...previous,
-                    address: e.target.value
-                  }))}
-                  placeholder="House, road, neighborhood and nearby landmark"
-                  className={inputClass}
-                />
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-2xl font-bold">Schedule your pickup</h3>
-
-                <p className="mt-2 text-sm text-slate-500">
-                  Select your preferred collection date and time.
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="date" className="mb-2 block text-sm font-semibold">
-                  Preferred date
-                </label>
-
-                <input
-                  id="date"
-                  type="date"
-                  min={today || undefined}
-                  value={draft.preferredDate}
-                  onChange={e => setDraft(previous => ({
-                    ...previous,
-                    preferredDate: e.target.value
-                  }))}
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <p className="mb-3 text-sm font-semibold">
-                  Preferred time slot
-                </p>
-
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {timeSlots.map(slot => (
-                    <button
-                      type="button"
-                      key={slot.value}
-                      aria-pressed={draft.preferredTime === slot.value}
-                      onClick={() => setDraft(previous => ({
+                      id="pickup-date"
+                      type="date"
+                      min={today || undefined}
+                      value={draft.preferredDate}
+                      onChange={event => setDraft(previous => ({
                         ...previous,
-                        preferredTime: slot.value
+                        preferredDate: event.target.value
                       }))}
-                      className={`rounded-2xl border p-5 text-left ${
-                        draft.preferredTime === slot.value
-                          ? "border-green-700 bg-green-50"
-                          : "border-slate-200"
-                      }`}
-                    >
-                      <CalendarDays size={22} className="text-green-800" />
-                      <p className="mt-3 font-bold">{slot.label}</p>
-                      <p className="mt-1 text-xs text-slate-500">{slot.time}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
+                      className="pickup-field"
+                    />
 
-              <div className="flex gap-3 rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-900">
-                <Info size={20} className="shrink-0" />
-                Your preferred schedule is subject to operator confirmation.
-              </div>
-            </div>
-          )}
+                  </div>
 
-          {step === 3 && (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-2xl font-bold">Review your request</h3>
-                <p className="mt-2 text-sm text-slate-500">
-                  Confirm all details before submitting.
-                </p>
-              </div>
+                  <fieldset className="mt-8">
 
-              <div className="rounded-2xl border p-5">
-                <div className="mb-4 flex justify-between">
-                  <h4 className="font-bold">Waste details</h4>
+                    <legend className="pickup-label">
+                      Preferred time slot
+                    </legend>
 
-                  <button
-                    onClick={() => setStep(0)}
-                    className="text-sm font-semibold text-green-800"
-                  >
-                    Edit
-                  </button>
-                </div>
+                    <div className="grid gap-3 sm:grid-cols-3">
 
-                {draft.items.map(item => {
-                  const category = categories.find(c => c.id === item.categoryId);
+                      {slots.map(slot => (
 
-                  return (
-                    <div key={item.categoryId} className="flex justify-between gap-3 border-t py-3 text-sm">
-                      <span>{category?.name}</span>
-                      <span>{item.estimatedWeight} kg</span>
+                        <button
+                          type="button"
+                          key={slot.value}
+                          aria-pressed={draft.preferredTime === slot.value}
+                          onClick={() => setDraft(previous => ({
+                            ...previous,
+                            preferredTime: slot.value
+                          }))}
+                          className={`rounded-xl border-2 p-5 text-left ${
+                            draft.preferredTime === slot.value
+                              ? "border-[#28724d] bg-[#e4efdf]"
+                              : "border-slate-100"
+                          }`}
+                        >
+
+                          <CalendarDays size={24} className="text-[#28724d]"/>
+
+                          <p className="mt-4 font-semibold">
+                            {slot.label}
+                          </p>
+
+                          <p className="mt-2 text-xs text-slate-500">
+                            {slot.time}
+                          </p>
+
+                        </button>
+
+                      ))}
+
                     </div>
-                  );
-                })}
 
-                {draft.description && (
-                  <p className="mt-3 break-words text-sm text-slate-600">
-                    {draft.description}
+                  </fieldset>
+
+                  <p className="mt-6 text-xs leading-6 text-slate-500">
+                    The final collection schedule is confirmed
+                    after your request is reviewed.
                   </p>
-                )}
 
-                {image && (
-                  <p className="mt-3 break-all text-xs text-slate-500">
-                    Attached photo: {image.name}
+                </>
+
+              )}
+
+              {/* REVIEW */}
+
+              {step === 3 && (
+
+                <>
+
+                  <CheckCircle2 size={42} className="text-[#28724d]"/>
+
+                  <h2 className="mt-5 text-2xl font-semibold text-[#123b2b]">
+                    Review your pickup.
+                  </h2>
+
+                  <p className="mt-2 text-sm text-slate-500">
+                    Check your information before continuing.
                   </p>
-                )}
-              </div>
 
-              <div className="rounded-2xl border p-5">
-                <div className="mb-4 flex justify-between">
-                  <h4 className="font-bold">Pickup location</h4>
+                  <div className="mt-8 space-y-4">
 
-                  <button
-                    onClick={() => setStep(1)}
-                    className="text-sm font-semibold text-green-800"
-                  >
-                    Edit
-                  </button>
-                </div>
+                    <div className="pickup-review-card">
 
-                <p className="text-sm font-semibold">
-                  {areas.find(a => a.id === draft.areaId)?.name}
-                </p>
+                      <div className="flex items-center justify-between">
 
-                <p className="mt-2 break-words text-sm text-slate-600">
-                  {draft.address}
-                </p>
-              </div>
+                        <h3 className="font-semibold">Materials</h3>
 
-              <div className="rounded-2xl border p-5">
-                <div className="mb-4 flex justify-between">
-                  <h4 className="font-bold">Preferred schedule</h4>
+                        <button
+                          type="button"
+                          onClick={() => setStep(0)}
+                          className="text-sm font-medium text-[#28724d]"
+                        >
+                          Edit
+                        </button>
 
-                  <button
-                    onClick={() => setStep(2)}
-                    className="text-sm font-semibold text-green-800"
-                  >
-                    Edit
-                  </button>
-                </div>
+                      </div>
 
-                <p className="text-sm">{draft.preferredDate}</p>
+                      {draft.items.map(item => (
 
-                <p className="mt-2 text-sm text-slate-600">
-                  {timeSlots.find(s => s.value === draft.preferredTime)?.time}
-                </p>
-              </div>
-            </div>
-          )}
+                        <div key={item.categoryId} className="mt-4 flex justify-between gap-3 text-sm">
+
+                          <span>
+                            {categories.find(c => c.id === item.categoryId)?.name}
+                          </span>
+
+                          <strong>{item.estimatedWeight} kg</strong>
+
+                        </div>
+
+                      ))}
+
+                      {draft.description && (
+                        <p className="mt-4 break-words text-sm text-slate-600">
+                          {draft.description}
+                        </p>
+                      )}
+
+                      {preview && (
+
+                        <div className="relative mt-4 h-32 overflow-hidden rounded-lg">
+
+                          <Image
+                            src={preview}
+                            alt="Waste photograph"
+                            fill
+                            unoptimized
+                            className="object-contain"
+                          />
+
+                        </div>
+
+                      )}
+
+                    </div>
+
+                    <div className="pickup-review-card">
+
+                      <div className="flex justify-between">
+
+                        <h3 className="font-semibold">Location</h3>
+
+                        <button
+                          type="button"
+                          onClick={() => setStep(1)}
+                          className="text-sm font-medium text-[#28724d]"
+                        >
+                          Edit
+                        </button>
+
+                      </div>
+
+                      <p className="mt-4 text-sm font-medium">
+                        {areas.find(area => area.id === draft.areaId)?.name}
+                      </p>
+
+                      <p className="mt-2 break-words text-sm text-slate-600">
+                        {draft.address}
+                      </p>
+
+                    </div>
+
+                    <div className="pickup-review-card">
+
+                      <div className="flex justify-between">
+
+                        <h3 className="font-semibold">Schedule</h3>
+
+                        <button
+                          type="button"
+                          onClick={() => setStep(2)}
+                          className="text-sm font-medium text-[#28724d]"
+                        >
+                          Edit
+                        </button>
+
+                      </div>
+
+                      <p className="mt-4 text-sm">
+                        {draft.preferredDate}
+                      </p>
+
+                      <p className="mt-2 text-sm text-slate-600">
+                        {slots.find(slot => slot.value === draft.preferredTime)?.time}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </>
+
+              )}
+
+            </motion.div>
+
+          </AnimatePresence>
 
           {error && (
-            <p role="alert" className="mt-6 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+
+            <div role="alert" className="mt-6 rounded-lg bg-red-50 p-4 text-sm text-red-700">
               {error}
-            </p>
+            </div>
+
           )}
 
-          <div className="mt-8 flex items-center justify-between gap-3 border-t pt-6">
-
-            {step > 0 ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setError("");
-                  setStep(previous => previous - 1);
-                }}
-                className="flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-semibold"
-              >
-                <ArrowLeft size={17} /> Back
-              </button>
-            ) : <div />}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-6">
 
             <button
               type="button"
-              onClick={step === 3 ? submitRequest : nextStep}
-              className="flex items-center gap-2 rounded-xl bg-[#14532d] px-5 py-3.5 text-sm font-semibold text-white hover:bg-green-800"
+              disabled={step === 0}
+              onClick={goBack}
+              className="flex min-h-12 items-center gap-2 rounded-lg border border-slate-200 px-5 text-sm font-medium disabled:opacity-40"
+            >
+              <ArrowLeft size={18}/>
+              Back
+            </button>
+
+            <button
+              type="button"
+              onClick={next}
+              className="flex min-h-12 items-center gap-3 rounded-lg bg-[#123b2b] px-6 text-sm font-semibold text-white hover:bg-[#09291f]"
             >
               {step === 3 ? "Validate Request" : "Continue"}
-              <ArrowRight size={17} />
+              <ArrowRight size={18}/>
             </button>
+
           </div>
+
         </section>
 
-        <aside className="rounded-2xl border border-slate-200 bg-white p-6 xl:sticky xl:top-28">
-          <h3 className="text-xl font-bold">Pickup summary</h3>
+        {/* LIVE SUMMARY */}
 
-          <div className="mt-5 space-y-4">
+        <aside className="rounded-[24px] border border-slate-200 bg-white p-6 xl:sticky xl:top-28">
+
+          <h2 className="text-lg font-semibold text-[#123b2b]">
+            Pickup summary
+          </h2>
+
+          <p className="mt-2 text-xs text-slate-500">
+            Your estimated collection details.
+          </p>
+
+          <div className="mt-6 space-y-4">
+
             {draft.items.length === 0 && (
-              <p className="text-sm text-slate-500">
-                No waste categories selected.
-              </p>
+
+              <div className="rounded-xl bg-[#f1f3ed] p-5 text-center text-sm text-slate-500">
+                No materials selected yet.
+              </div>
+
             )}
 
             {draft.items.map(item => {
-              const category = categories.find(c => c.id === item.categoryId);
+
+              const category = categories.find(
+                c => c.id === item.categoryId
+              );
 
               return (
+
                 <div key={item.categoryId} className="flex justify-between gap-3 text-sm">
+
                   <div>
-                    <p className="font-semibold">{category?.name}</p>
+
+                    <p className="font-medium">
+                      {category?.name}
+                    </p>
+
                     <p className="mt-1 text-xs text-slate-500">
                       {item.estimatedWeight} kg
                     </p>
+
                   </div>
 
-                  <span className="font-semibold">
-                    {currency(item.estimatedWeight * (category?.pricePerKg || 0))}
-                  </span>
+                  <strong>
+                    {money(item.estimatedWeight * (category?.pricePerKg ?? 0))}
+                  </strong>
+
                 </div>
+
               );
+
             })}
+
           </div>
 
-          <div className="mt-6 flex justify-between border-t pt-5 text-sm">
-            <span>Total weight</span>
-            <strong>{Number(totalWeight.toFixed(2))} kg</strong>
+          <div className="mt-6 border-t border-slate-100 pt-5">
+
+            <div className="flex justify-between text-sm">
+
+              <span className="text-slate-500">
+                Total estimated weight
+              </span>
+
+              <strong>{Math.round(totalWeight * 10) / 10} kg</strong>
+
+            </div>
+
           </div>
 
-          <div className="mt-5 rounded-2xl bg-[#edf4ea] p-5">
-            <p className="text-xs font-semibold text-green-800">
-              ESTIMATED COLLECTION FEE
+          <div className="mt-6 rounded-2xl bg-[#123b2b] p-6 text-white">
+
+            <p className="text-xs text-white/70">
+              Estimated collection fee
             </p>
 
-            <p className="mt-2 text-3xl font-bold text-green-900">
-              {currency(totalFee)}
+            <p className="mt-3 text-3xl font-semibold text-[#c4ee91]">
+              {money(estimatedFee)}
             </p>
+
           </div>
 
-          <p className="mt-4 text-xs leading-6 text-slate-500">
-            Preview pricing. The final collection fee will be based
-            on actual measured weight and server-verified rates.
+          <div className="mt-5 flex gap-2 text-xs leading-6 text-slate-500">
+
+            <Info size={17} className="mt-1 shrink-0"/>
+
+            Final fees are calculated using actual collected
+            weight and applicable category rates.
+
+          </div>
+
+          <p className="mt-4 text-xs text-amber-700">
+            Preview rates and service areas.
           </p>
+
         </aside>
+
       </div>
+
     </div>
   );
 }

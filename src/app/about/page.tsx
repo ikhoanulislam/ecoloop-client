@@ -1,41 +1,25 @@
 ﻿import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+
 import {
-  ArrowUpRight, Target, Globe2,
-  Leaf, ShieldCheck, Recycle, Users
+  Leaf, Recycle, ShieldCheck, Users, Target, Globe
 } from "lucide-react";
 
 import PublicLayout from "@/components/layout/public-layout";
 import PageBanner from "@/components/shared/page-banner";
-import Reveal from "@/components/animations/reveal";
+import PremiumButton from "@/components/design/premium-button";
+import { ProReveal } from "@/components/design/pro-motion";
 
 export const metadata: Metadata = {
   title: "About Us | EcoLoop",
-  description: "Discover EcoLoop's mission for responsible waste management."
+  description: "Discover EcoLoop's approach to responsible waste collection and recycling."
 };
 
 const values = [
-  {
-    icon: Leaf,
-    title: "Sustainability",
-    text: "Responsible decisions for a healthier environment."
-  },
-  {
-    icon: ShieldCheck,
-    title: "Transparency",
-    text: "Clear pricing and accountable collection processes."
-  },
-  {
-    icon: Recycle,
-    title: "Circular Economy",
-    text: "Recovering resources instead of wasting them."
-  },
-  {
-    icon: Users,
-    title: "Community",
-    text: "Making responsible recycling accessible."
-  }
+  { icon: Leaf, title: "Sustainability", text: "Responsible choices for a cleaner environment." },
+  { icon: ShieldCheck, title: "Transparency", text: "Clear processes and weight-based collection fees." },
+  { icon: Users, title: "Community", text: "Making waste management accessible and convenient." },
+  { icon: Recycle, title: "Circular thinking", text: "Keeping useful materials in circulation." }
 ];
 
 export default function AboutPage() {
@@ -44,133 +28,157 @@ export default function AboutPage() {
 
       <PageBanner
         breadcrumb="About Us"
-        eyebrow="Who we are"
-        title="A cleaner future starts with us."
-        description="Connecting communities, technology and responsible waste management."
+        eyebrow="Our purpose"
+        title="Building a better tomorrow."
+        description="EcoLoop connects everyday waste collection with responsible recycling and material recovery."
       />
 
-      <Reveal>
-        <section className="corp-container grid items-center gap-12 py-20 lg:grid-cols-2 lg:gap-20">
+      <section className="pro-section bg-white">
 
-          <div className="corp-image aspect-[4/5] rounded-sm">
+        <div className="pro-container grid items-center gap-12 lg:grid-cols-2">
 
-            <Image
-              src="/images/about/team.webp"
-              alt="People sorting recyclable materials"
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
+          <ProReveal>
 
-          </div>
+            <div className="pro-image aspect-[4/3]">
 
-          <div>
+              <Image
+                src="/images/recycling/awareness.webp"
+                alt="Responsible waste separation"
+                fill
+                sizes="(max-width:1024px) 100vw, 50vw"
+                className="object-cover"
+              />
 
-            <p className="corp-label text-[#28724d]">
+            </div>
+
+          </ProReveal>
+
+          <ProReveal delay={.15}>
+
+            <p className="pro-eyebrow text-[#28724d]">
               Our story
             </p>
 
-            <h2 className="corp-heading mt-5 text-4xl md:text-5xl">
-              Waste management.
-              Reimagined.
+            <h2 className="pro-heading mt-5">
+              A smarter relationship with waste.
             </h2>
 
-            <p className="mt-6 leading-8 text-slate-600">
-              EcoLoop is a digital platform designed to simplify
-              waste collection and responsible recycling.
-              We connect customers, collection operators and
-              administrators through one coordinated system.
+            <p className="pro-description mt-6">
+              Waste management should be simple, accessible
+              and transparent. EcoLoop brings customers,
+              collection operators and recycling processes
+              together through one digital platform.
             </p>
 
-            <div className="mt-8 space-y-7">
+            <p className="pro-description mt-4">
+              Our goal is to make responsible collection
+              a natural part of everyday life.
+            </p>
 
-              <div className="flex gap-5 border-t pt-6">
-                <Target size={30} className="shrink-0 text-green-800" />
+          </ProReveal>
 
-                <div>
-                  <h3 className="text-xl font-semibold">
-                    Our Mission
-                  </h3>
+        </div>
 
-                  <p className="mt-2 leading-7 text-slate-600">
-                    Make responsible waste collection simple,
-                    transparent and accessible.
-                  </p>
-                </div>
-              </div>
+      </section>
 
-              <div className="flex gap-5 border-t pt-6">
-                <Globe2 size={30} className="shrink-0 text-green-800" />
+      <section className="bg-[#f1f3ed] py-20">
 
-                <div>
-                  <h3 className="text-xl font-semibold">
-                    Our Vision
-                  </h3>
+        <div className="pro-container grid gap-6 md:grid-cols-2">
 
-                  <p className="mt-2 leading-7 text-slate-600">
-                    Support cleaner communities and a future
-                    where valuable materials are recovered.
-                  </p>
-                </div>
-              </div>
+          <ProReveal>
 
-            </div>
-          </div>
-        </section>
-      </Reveal>
+            <article className="h-full rounded-3xl bg-[#123b2b] p-9 text-white md:p-12">
 
-      <Reveal>
-        <section className="bg-[#f1f3ed] py-20">
+              <Target size={42} className="text-[#c4ee91]"/>
 
-          <div className="corp-container">
+              <h2 className="mt-8 text-4xl font-semibold">
+                Our mission.
+              </h2>
 
-            <p className="corp-label text-[#28724d]">
+              <p className="mt-5 leading-8 text-white/75">
+                Make responsible waste collection convenient
+                through technology, transparency and
+                sustainable practices.
+              </p>
+
+            </article>
+
+          </ProReveal>
+
+          <ProReveal delay={.15}>
+
+            <article className="h-full rounded-3xl bg-[#c4ee91] p-9 text-[#123b2b] md:p-12">
+
+              <Globe size={42}/>
+
+              <h2 className="mt-8 text-4xl font-semibold">
+                Our vision.
+              </h2>
+
+              <p className="mt-5 leading-8">
+                A future where valuable materials remain
+                in circulation and communities participate
+                in responsible waste management.
+              </p>
+
+            </article>
+
+          </ProReveal>
+
+        </div>
+
+      </section>
+
+      <section className="pro-section bg-white">
+
+        <div className="pro-container">
+
+          <ProReveal>
+
+            <p className="pro-eyebrow text-[#28724d]">
               What we believe
             </p>
 
-            <h2 className="corp-heading mt-5 text-4xl md:text-5xl">
-              Principles that guide us.
+            <h2 className="pro-heading mt-4">
+              Values that guide us.
             </h2>
 
-            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          </ProReveal>
 
-              {values.map(({ icon: Icon, title, text }) => (
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
 
-                <article key={title} className="border-t border-green-900/20 pt-7">
+            {values.map(({ icon: Icon, title, text }, i) => (
 
-                  <Icon size={34} className="text-green-800" />
+              <ProReveal key={title} delay={i * .1}>
+
+                <article className="pro-card h-full p-7">
+
+                  <Icon size={32} className="text-[#28724d]"/>
 
                   <h3 className="mt-6 text-xl font-semibold">
                     {title}
                   </h3>
 
-                  <p className="mt-3 leading-7 text-slate-600">
+                  <p className="mt-3 text-sm leading-7 text-[#64736b]">
                     {text}
                   </p>
 
                 </article>
 
-              ))}
+              </ProReveal>
 
-            </div>
+            ))}
+
           </div>
-        </section>
-      </Reveal>
 
-      <section className="bg-[#123b2b] py-20 text-white">
-
-        <div className="corp-container flex flex-wrap items-center justify-between gap-8">
-
-          <h2 className="corp-heading max-w-2xl text-4xl md:text-5xl">
-            Be part of a cleaner tomorrow.
-          </h2>
-
-          <Link href="/register" className="corp-button corp-primary">
-            Join EcoLoop
-            <ArrowUpRight size={20} />
-          </Link>
+          <div className="mt-12">
+            <PremiumButton href="/register">
+              Join the movement
+            </PremiumButton>
+          </div>
 
         </div>
+
       </section>
 
     </PublicLayout>

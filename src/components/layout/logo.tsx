@@ -1,15 +1,45 @@
 ﻿import Link from "next/link";
 import { Recycle } from "lucide-react";
 
-export default function Logo() {
+type Props = {
+  variant?: "light" | "dark";
+  className?: string;
+};
+
+export default function Logo({
+  variant = "light",
+  className = ""
+}: Props) {
+
+  const dark = variant === "dark";
+
   return (
-    <Link href="/" className="inline-flex items-center gap-2.5">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#14532d] text-white">
-        <Recycle size={24} strokeWidth={2} />
+    <Link
+      href="/"
+      aria-label="EcoLoop home"
+      className={`group inline-flex shrink-0 items-center gap-2.5 ${className}`}
+    >
+      <span className={`grid h-11 w-11 place-items-center rounded-xl ${
+        dark
+          ? "bg-[#c4ee91] text-[#123b2b]"
+          : "bg-[#123b2b] text-[#c4ee91]"
+      }`}>
+
+        <Recycle
+          size={25}
+          strokeWidth={2}
+          aria-hidden="true"
+          className="transition-transform duration-500 group-hover:rotate-[20deg] motion-reduce:transform-none"
+        />
+
       </span>
-      <span className="text-2xl font-bold tracking-tight text-[#14532d]">
-        EcoLoop<span className="text-[#22c55e]">.</span>
+
+      <span className={`text-[27px] font-bold leading-none tracking-[-.07em] ${
+        dark ? "text-white" : "text-[#123b2b]"
+      }`}>
+        ecoLoop<span className={dark ? "text-[#c4ee91]" : "text-[#4d9c64]"}>.</span>
       </span>
+
     </Link>
   );
 }

@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+﻿import DashboardWelcome from "@/components/dashboard/dashboard-welcome";
+import Link from "next/link";
 import {
   ClipboardList,
   CheckCircle2,
@@ -39,6 +40,7 @@ export default function CustomerDashboard() {
 
   return (
     <div className="space-y-8">
+      <DashboardWelcome role="customer"/>
 
       <section className="rounded-3xl bg-[#14532d] p-8 text-white md:p-10">
         <p className="text-xs font-bold tracking-widest text-green-200">
@@ -130,3 +132,4 @@ export default function CustomerDashboard() {
     </div>
   );
 }
+

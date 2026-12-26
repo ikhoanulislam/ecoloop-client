@@ -6,7 +6,7 @@ import CategoryDirectory from "@/components/categories/category-directory";
 
 export const metadata: Metadata = {
   title: "Waste Categories | EcoLoop",
-  description: "Explore recyclable materials and collection pricing."
+  description: "Explore recyclable materials, collection rates and accepted waste categories."
 };
 
 export default function WasteCategoriesPage() {
@@ -14,16 +14,18 @@ export default function WasteCategoriesPage() {
     <PublicLayout>
 
       <PageBanner
-        breadcrumb="Waste Categories"
-        eyebrow="Material recovery"
+        breadcrumb="Categories"
+        eyebrow="Know your materials"
         title="Every material has a future."
-        description="Explore recyclable waste categories, collection rates and responsible disposal options."
+        description="Explore accepted waste categories, collection rates and material-specific pickup options."
         image="/images/recycling/awareness.webp"
       />
 
-      <div className="eco-directory">
-        <CategoryDirectory />
-      </div>
+      <section className="eco-directory pro-section bg-white">
+
+        <CategoryDirectory/>
+
+      </section>
 
     </PublicLayout>
   );

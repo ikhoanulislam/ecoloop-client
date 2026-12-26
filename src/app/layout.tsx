@@ -1,4 +1,6 @@
-﻿import ScrollProgress from "@/components/animations/scroll-progress";
+﻿import MobileNavigation from "@/components/layout/mobile-navigation";
+import "../styles/design-system.css";
+import ScrollProgress from "@/components/animations/scroll-progress";
 import EcoAIChatbot from "@/components/chatbot/eco-ai-chatbot";
 import { Toaster } from "sonner";
 import type { Metadata } from "next";
@@ -32,10 +34,13 @@ export default function RootLayout({
         <Toaster richColors position="top-right" />
         <EcoAIChatbot />
       <ScrollProgress />
+<MobileNavigation />
 </body>
     </html>
   );
 }
+
+
 
 
 

@@ -1,42 +1,49 @@
 ﻿import type { LucideIcon } from "lucide-react";
 
-export default function StatCard({
-  label,
-  value,
-  icon: Icon,
-  description,
-}: {
+type Props = {
   label: string;
   value: string | number;
   icon: LucideIcon;
   description?: string;
-}) {
+};
+
+export default function StatCard({
+  label,
+  value,
+  icon: Icon,
+  description
+}: Props) {
+
   return (
-    <article className="eco-enter rounded-xl border border-[#e0e7df] bg-white p-6 transition-shadow hover:shadow-md">
+    <article className="eco-stat-card h-full rounded-[20px] border border-[#dce5dc] bg-white p-6">
 
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between">
 
-        <p className="text-sm font-medium text-slate-500">
-          {label}
-        </p>
+        <span className="grid h-12 w-12 place-items-center rounded-xl bg-[#e4efdf] text-[#123b2b]">
 
-        <div className="rounded-lg bg-[#edf3e9] p-3 text-[#123b2b]">
-          <Icon size={22} />
-        </div>
+          <Icon size={24} strokeWidth={1.8}/>
+
+        </span>
+
+        <span className="h-2 w-2 rounded-full bg-[#a4c99b]"/>
 
       </div>
 
-      <p className="mt-5 text-3xl font-semibold tracking-tight text-[#10221b]">
+      <p className="mt-6 text-sm font-medium text-[#64736b]">
+        {label}
+      </p>
+
+      <p className="mt-2 break-words text-3xl font-semibold tracking-tight text-[#123b2b]">
         {value}
       </p>
 
       {description && (
+
         <p className="mt-3 text-xs leading-5 text-slate-500">
           {description}
         </p>
-      )}
 
-      <div className="mt-5 h-0.5 w-10 bg-[#9acb78]" />
+      )}
 
     </article>
   );

@@ -1,108 +1,139 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
 import { demoCategories } from "@/data/waste-categories";
+import { ProReveal } from "@/components/design/pro-motion";
 
 export default function WasteCategories() {
-  const categories = demoCategories.filter(item => item.active);
+
+  const categories = demoCategories.filter(
+    category => category.active
+  );
 
   return (
-    <section className="bg-white py-20 lg:py-28">
+    <section className="pro-section bg-white">
 
-      <div className="corp-container">
+      <div className="pro-container">
 
-        <div className="grid items-end gap-6 lg:grid-cols-2">
+        <ProReveal>
 
-          <div>
-            <p className="corp-label text-[#28724d]">
-              01 / Our services
-            </p>
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
 
-            <h2 className="corp-heading mt-5 text-4xl text-[#10221b] md:text-6xl">
-              Waste is a resource.
-              <br />
-              Not an ending.
-            </h2>
-          </div>
+            <div>
 
-          <div className="lg:justify-self-end">
-            <p className="max-w-md leading-7 text-slate-600">
-              We help recover recyclable materials through
-              convenient collection and responsible processing.
-            </p>
+              <p className="pro-eyebrow text-[#28724d]">
+                What we collect
+              </p>
+
+              <h2 className="pro-heading mt-4 text-[#123b2b]">
+                Not waste.
+                <br/>
+                Resources.
+              </h2>
+
+              <p className="pro-description mt-5 max-w-xl">
+                Give everyday materials a second life
+                through responsible collection and recycling.
+              </p>
+
+            </div>
 
             <Link
               href="/waste-categories"
-              className="mt-5 inline-flex items-center gap-3 font-semibold text-[#123b2b]"
+              className="group inline-flex items-center gap-3 rounded-lg border border-[#123b2b]/20 px-6 py-4 text-sm font-semibold text-[#123b2b] hover:bg-[#f1f3ed]"
             >
-              View all categories
-              <ArrowUpRight size={18} />
+              Explore all materials
+              <ArrowRight size={18}/>
             </Link>
+
           </div>
 
-        </div>
+        </ProReveal>
 
-        <div className="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
           {categories.map((category, index) => (
 
-            <article key={category.id} className="group">
+            <ProReveal
+              key={category.id}
+              delay={Math.min(index * .1, .3)}
+            >
 
-              <Link
-                href={`/waste-categories#${category.id}`}
-                className="block"
-              >
+              <article className="editorial-category group relative isolate overflow-hidden rounded-[22px] bg-[#123b2b]">
 
-                <div className="corp-image aspect-[4/3] rounded-sm bg-[#f1f3ed]">
+                <Image
+                  src={category.image}
+                  alt={category.name}
+                  fill
+                  sizes="(max-width:640px) 100vw, (max-width:1280px) 50vw, 25vw"
+                  className="object-cover"
+                />
 
-                  <Image
-                    src={category.image}
-                    alt={category.name}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                    className="object-cover"
-                  />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#071e16] via-[#071e16]/35 to-transparent"/>
 
-                </div>
+                <span className="absolute left-5 top-5 rounded-full bg-white/90 px-3 py-2 text-xs font-semibold text-[#123b2b]">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
 
-                <div className="border-b border-slate-200 py-6">
+                <div className="absolute inset-x-0 bottom-0 p-6 text-white">
 
-                  <p className="corp-label text-[#28724d]">
-                    0{index + 1} / Material recovery
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#c4ee91]">
+                    Recyclable material
                   </p>
 
-                  <div className="mt-4 flex items-center justify-between gap-3">
+                  <h3 className="mt-3 text-2xl font-semibold tracking-tight">
+                    {category.name}
+                  </h3>
 
-                    <h3 className="text-xl font-semibold text-[#10221b]">
-                      {category.name}
-                    </h3>
-
-                    <ArrowUpRight
-                      size={22}
-                      className="shrink-0 text-green-800 transition group-hover:-translate-y-1 group-hover:translate-x-1"
-                    />
-
-                  </div>
-
-                  <p className="mt-3 text-sm leading-6 text-slate-600">
+                  <p className="mt-3 text-sm leading-6 text-white/80">
                     {category.description}
                   </p>
 
-                  <p className="mt-4 text-sm font-semibold text-green-800">
-                    BDT {category.pricePerKg} / kg
-                  </p>
+                  <div className="mt-5 border-t border-white/20 pt-5">
+
+                    <p className="text-xs text-white/70">
+                      Estimated collection rate
+                    </p>
+
+                    <p className="mt-1 text-xl font-semibold text-[#c4ee91]">
+                      BDT {category.pricePerKg}
+                      <span className="text-xs font-normal"> / kg</span>
+                    </p>
+
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-4">
+
+                    <Link
+                      href={`/waste-categories#${category.id}`}
+                      className="inline-flex items-center gap-2 text-sm font-semibold"
+                    >
+                      Learn more
+                      <ArrowUpRight size={16}/>
+                    </Link>
+
+                    <Link
+                      href={`/dashboard/request-pickup?category=${category.id}`}
+                      aria-label={`Request pickup for ${category.name}`}
+                      className="ml-auto grid h-11 w-11 place-items-center rounded-full bg-[#c4ee91] text-[#123b2b] transition-transform group-hover:-rotate-12 motion-reduce:transform-none"
+                    >
+                      <ArrowUpRight size={21}/>
+                    </Link>
+
+                  </div>
 
                 </div>
 
-              </Link>
+              </article>
 
-            </article>
+            </ProReveal>
 
           ))}
 
         </div>
 
       </div>
+
     </section>
   );
 }

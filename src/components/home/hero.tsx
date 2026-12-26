@@ -3,135 +3,272 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowUpRight, ArrowDown, Truck,
-  ShieldCheck, Recycle
+  ArrowUpRight,
+  ArrowRight,
+  Leaf,
+  Truck,
+  ShieldCheck,
+  Recycle
 } from "lucide-react";
+
 import { motion, useReducedMotion } from "motion/react";
 
+const features = [
+  {
+    icon: Truck,
+    title: "Easy collection",
+    text: "Pickup at your doorstep"
+  },
+  {
+    icon: ShieldCheck,
+    title: "Transparent pricing",
+    text: "Clear weight-based fees"
+  },
+  {
+    icon: Recycle,
+    title: "Circular future",
+    text: "Responsible recycling"
+  }
+];
+
 export default function Hero() {
+
   const reduced = useReducedMotion();
 
   return (
-    <section className="bg-[#123b2b]">
+    <section className="overflow-hidden bg-[#f1f3ed] text-[#123b2b]">
 
-      <div className="relative isolate flex min-h-[650px] items-center overflow-hidden lg:min-h-[760px]">
+      <div className="pro-container">
 
-        <div className="absolute inset-0 signature-hero-image">
-          <Image
-            src="/images/hero/hero.webp"
-            alt="Waste collection and recycling services"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
+        <div className="grid items-center gap-10 py-12 lg:min-h-[690px] lg:grid-cols-[1fr_1.05fr] lg:gap-16 lg:py-16">
 
-        <div className="absolute inset-0 bg-gradient-to-r from-[#08271e] via-[#08271e]/80 to-[#08271e]/20" />
+          {/* LEFT CONTENT */}
 
-        <div className="corp-container relative py-24">
+          <div className="relative z-10">
 
-          <div className="max-w-4xl text-white">
-
-            <motion.p
-              initial={reduced ? false : {opacity:0,y:16}}
-              animate={{opacity:1,y:0}}
-              transition={{duration:reduced?0:.6}}
-              className="corp-label text-[#c4ee91]"
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduced ? 0 : .6 }}
+              className="inline-flex items-center gap-2 rounded-full border border-[#123b2b]/15 bg-white/60 px-4 py-2"
             >
-              Rethink waste. Reimagine tomorrow.
-            </motion.p>
+              <Leaf size={15} className="text-[#28724d]"/>
 
-            <h1 className="corp-heading mt-7 text-5xl sm:text-7xl lg:text-[88px]">
+              <span className="text-[10px] font-semibold tracking-[.16em]">
+                THE FUTURE IS CIRCULAR
+              </span>
 
-              {["A cleaner world","starts with you."].map((line,i)=>(
-                <span key={line} className="block overflow-hidden py-1">
+            </motion.div>
+
+            <h1 className="editorial-hero-heading mt-8">
+
+              {["Waste less.", "Live better.", "Go greener."].map((line, i) => (
+
+                <span
+                  key={line}
+                  className="block overflow-hidden pb-2"
+                >
+
                   <motion.span
-                    initial={reduced?false:{y:"105%",opacity:0}}
-                    animate={{y:0,opacity:1}}
+                    initial={reduced ? false : { y: "110%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
                     transition={{
-                      duration:reduced?0:.85,
-                      delay:reduced?0:.15+i*.18,
-                      ease:[.22,1,.36,1]
+                      duration: reduced ? 0 : .8,
+                      delay: reduced ? 0 : .1 + i * .15,
+                      ease: [.22, 1, .36, 1]
                     }}
-                    className={`block ${i===1?"text-[#c4ee91]":""}`}
+                    className={`block ${
+                      i === 2 ? "text-[#4c8546]" : ""
+                    }`}
                   >
                     {line}
                   </motion.span>
+
                 </span>
+
               ))}
 
             </h1>
 
             <motion.div
-              initial={reduced?false:{opacity:0,y:20}}
-              animate={{opacity:1,y:0}}
-              transition={{duration:reduced?0:.7,delay:reduced?0:.5}}
+              initial={reduced ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: reduced ? 0 : .65,
+                delay: reduced ? 0 : .5
+              }}
             >
 
-              <p className="mt-7 max-w-xl text-lg leading-8 text-white/80">
-                Smart collection. Simple recycling. Sustainable living.
-                Make responsible waste management part of your everyday life.
+              <p className="mt-5 max-w-lg text-base leading-8 text-[#53665a] md:text-lg">
+                A smarter way to manage everyday waste.
+                Schedule convenient pickups, recycle responsibly
+                and contribute to a cleaner tomorrow.
               </p>
 
-              <div className="mt-10 flex flex-wrap gap-4">
+              <div className="mt-9 flex flex-wrap items-center gap-5">
 
-                <Link href="/dashboard/request-pickup"
-                  className="corp-button corp-primary">
+                <Link
+                  href="/dashboard/request-pickup"
+                  className="editorial-hero-cta group"
+                >
                   Request Waste Pickup
-                  <ArrowUpRight size={20}/>
+
+                  <ArrowUpRight
+                    size={20}
+                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
+                  />
+
                 </Link>
 
-                <Link href="/services"
-                  className="corp-button border border-white/40 text-white hover:bg-white/10">
+                <Link
+                  href="/services"
+                  className="group inline-flex min-h-12 items-center gap-2 text-sm font-semibold"
+                >
                   Explore Services
-                  <ArrowUpRight size={18}/>
+
+                  <ArrowRight
+                    size={18}
+                    className="transition-transform group-hover:translate-x-1 motion-reduce:transform-none"
+                  />
+
                 </Link>
 
               </div>
+
+              <div className="mt-9 flex items-center gap-3 text-sm text-[#53665a]">
+
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#dcebd3]">
+                  <Recycle size={19}/>
+                </span>
+
+                Collect. Recycle. Renew.
+
+              </div>
+
             </motion.div>
 
           </div>
 
-        </div>
+          {/* RIGHT VISUAL */}
 
-        <a href="#signature-services"
-          aria-label="Scroll to waste categories"
-          className="absolute bottom-8 right-8 hidden items-center gap-3 text-xs text-white/80 md:flex">
+          <motion.div
+            initial={reduced ? false : {
+              opacity: 0,
+              x: 30,
+              scale: .97
+            }}
+            animate={{
+              opacity: 1,
+              x: 0,
+              scale: 1
+            }}
+            transition={{
+              duration: reduced ? 0 : 1,
+              ease: [.22, 1, .36, 1]
+            }}
+            className="relative min-w-0"
+          >
 
-          Discover EcoLoop
+            <div className="editorial-hero-photo relative isolate overflow-hidden rounded-[28px]">
 
-          <span className="signature-scroll rounded-full border border-white/40 p-3">
-            <ArrowDown size={20}/>
-          </span>
+              <Image
+                src="/images/hero/hero.webp"
+                alt="Waste collection and recycling services"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 52vw"
+                className="object-cover"
+              />
 
-        </a>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#09291f]/50 via-transparent to-transparent"/>
 
-      </div>
+              <div className="absolute right-5 top-5 rounded-full bg-[#c4ee91] px-4 py-2 text-xs font-semibold text-[#123b2b]">
+                Sustainable living
+              </div>
 
-      <div id="signature-services"
-        className="corp-container grid divide-y divide-white/15 text-white md:grid-cols-3 md:divide-x md:divide-y-0">
+              <div className="absolute bottom-7 left-7 right-7 text-white">
 
-        {[
-          [Truck,"Convenient Collection","Waste pickup made simple."],
-          [ShieldCheck,"Transparent Pricing","Clear weight-based fees."],
-          [Recycle,"Responsible Recycling","Giving materials a second life."]
-        ].map(([Icon,title,text])=>{
-          const FeatureIcon=Icon as typeof Truck;
+                <p className="text-[10px] font-semibold tracking-[.18em]">
+                  A BETTER WAY FORWARD
+                </p>
 
-          return (
-            <div key={String(title)} className="flex items-center gap-5 px-5 py-8">
+                <p className="mt-2 max-w-xs text-2xl font-semibold leading-tight">
+                  Cleaner communities.
+                  Greener possibilities.
+                </p>
 
-              <FeatureIcon size={32} className="shrink-0 text-[#c4ee91]"/>
-
-              <div>
-                <h3 className="font-semibold">{String(title)}</h3>
-                <p className="mt-1 text-sm text-white/65">{String(text)}</p>
               </div>
 
             </div>
-          );
-        })}
+
+            {/* FLOATING SERVICE CARD */}
+
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: reduced ? 0 : .7,
+                delay: reduced ? 0 : .7
+              }}
+              className="editorial-floating-card"
+            >
+
+              <div className="flex items-center gap-4">
+
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#e4efdf]">
+                  <Truck size={25}/>
+                </span>
+
+                <div>
+                  <p className="text-sm font-semibold">
+                    Doorstep collection
+                  </p>
+
+                  <p className="mt-1 text-xs text-[#64736b]">
+                    Simple. Convenient. Responsible.
+                  </p>
+                </div>
+
+              </div>
+
+            </motion.div>
+
+          </motion.div>
+
+        </div>
+
+        {/* FEATURE STRIP */}
+
+        <div className="grid divide-y divide-[#123b2b]/10 border-t border-[#123b2b]/15 pb-5 md:grid-cols-3 md:divide-x md:divide-y-0">
+
+          {features.map(({ icon: Icon, title, text }, i) => (
+
+            <motion.div
+              key={title}
+              initial={reduced ? false : { opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{
+                duration: reduced ? 0 : .5,
+                delay: reduced ? 0 : i * .12
+              }}
+              className="flex items-center gap-4 px-4 py-6 lg:px-8"
+            >
+
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#e1ead9]">
+                <Icon size={24}/>
+              </span>
+
+              <div>
+                <h3 className="text-sm font-semibold">{title}</h3>
+                <p className="mt-1 text-xs text-[#64736b]">{text}</p>
+              </div>
+
+            </motion.div>
+
+          ))}
+
+        </div>
 
       </div>
 
