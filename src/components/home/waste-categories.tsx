@@ -1,14 +1,15 @@
-﻿import Image from "next/image";
+﻿"use client";
+
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
-import { demoCategories } from "@/data/waste-categories";
+import { usePublicCategories } from "@/features/categories/use-public-categories";
+import CategoryFeedback from "@/components/categories/category-feedback";
 import { ProReveal } from "@/components/design/pro-motion";
 
 export default function WasteCategories() {
 
-  const categories = demoCategories.filter(
-    category => category.active
-  );
+  const { categories, loading, error, reload } = usePublicCategories();
 
   return (
     <section className="pro-section bg-white">
@@ -50,12 +51,19 @@ export default function WasteCategories() {
 
         </ProReveal>
 
+        <CategoryFeedback
+          loading={loading}
+          error={error}
+          empty={categories.length === 0}
+          reload={reload}
+        />
+
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
-          {categories.map((category, index) => (
+          {!loading && !error && categories.map((category, index) => (
 
             <ProReveal
-              key={category.id}
+              key={category._id}
               delay={Math.min(index * .1, .3)}
             >
 
@@ -105,7 +113,7 @@ export default function WasteCategories() {
                   <div className="mt-5 flex flex-wrap items-center gap-4">
 
                     <Link
-                      href={`/waste-categories#${category.id}`}
+                      href={`/waste-categories#${category._id}`}
                       className="inline-flex items-center gap-2 text-sm font-semibold"
                     >
                       Learn more
@@ -113,7 +121,7 @@ export default function WasteCategories() {
                     </Link>
 
                     <Link
-                      href={`/dashboard/request-pickup?category=${category.id}`}
+                      href={`/dashboard/request-pickup?category=${category._id}`}
                       aria-label={`Request pickup for ${category.name}`}
                       className="ml-auto grid h-11 w-11 place-items-center rounded-full bg-[#c4ee91] text-[#123b2b] transition-transform group-hover:-rotate-12 motion-reduce:transform-none"
                     >
@@ -137,3 +145,4 @@ export default function WasteCategories() {
     </section>
   );
 }
+

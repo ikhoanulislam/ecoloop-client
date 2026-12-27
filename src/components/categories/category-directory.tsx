@@ -5,17 +5,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search, ArrowRight, X, PackageSearch, CheckCircle2 } from "lucide-react";
 
-import {
-  demoCategories,
-  type WasteCategory
-} from "@/data/waste-categories";
+import { usePublicCategories } from "@/features/categories/use-public-categories";
+import type { Category } from "@/features/categories/category.types";
+import CategoryFeedback from "@/components/categories/category-feedback";
 
 export default function CategoryDirectory() {
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<WasteCategory | null>(null);
+  const [selected, setSelected] = useState<Category | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const categories = demoCategories.filter(category => {
+  const {
+    categories: records,
+    loading,
+    error,
+    reload
+  } = usePublicCategories();
+
+  const categories = records.filter(category => {
     const searchable = [
       category.name,
       category.description,
@@ -42,7 +48,7 @@ export default function CategoryDirectory() {
         <div>
           <h2 className="text-2xl font-bold">Available Categories</h2>
           <p className="mt-2 text-sm text-slate-600">
-            {categories.length} categories available
+            {loading ? "Loading categories..." : error ? "Categories unavailable" : `${categories.length} categories available`}
           </p>
         </div>
 
@@ -62,7 +68,14 @@ export default function CategoryDirectory() {
         </div>
       </div>
 
-      {categories.length === 0 ? (
+      {loading || error || records.length === 0 ? (
+        <CategoryFeedback
+          loading={loading}
+          error={error}
+          empty={records.length === 0}
+          reload={reload}
+        />
+      ) : categories.length === 0 ? (
         <div className="rounded-3xl border border-dashed py-20 text-center">
           <PackageSearch size={48} className="mx-auto text-slate-400" />
           <h3 className="mt-5 text-xl font-bold">No categories found</h3>
@@ -80,8 +93,8 @@ export default function CategoryDirectory() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {categories.map(category => (
             <article
-              id={category.id}
-              key={category.id}
+              id={category._id}
+              key={category._id}
               className="group flex scroll-mt-28 flex-col overflow-hidden rounded-3xl border border-green-900/10 bg-white transition hover:shadow-xl"
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-green-50">
@@ -179,7 +192,7 @@ export default function CategoryDirectory() {
               </div>
 
               <Link
-                href={`/dashboard/request-pickup?category=${selected.id}`}
+                href={`/dashboard/request-pickup?category=${selected._id}`}
                 className="flex items-center justify-center gap-3 rounded-xl bg-[#14532d] px-5 py-4 font-semibold text-white"
               >
                 Request Waste Pickup <ArrowRight size={18} />
@@ -191,3 +204,4 @@ export default function CategoryDirectory() {
     </section>
   );
 }
+
