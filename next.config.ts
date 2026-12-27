@@ -1,9 +1,23 @@
 ﻿import type { NextConfig } from "next";
 
+const apiURL = (
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:5000"
+).replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: false,
+
+  async rewrites() {
+    return [
+      {
+        source: "/api/auth/:path*",
+        destination: `${apiURL}/api/auth/:path*`,
+      },
+    ];
+  },
+
   turbopack: {
     rules: {
       "*.css": {
@@ -15,4 +29,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-
