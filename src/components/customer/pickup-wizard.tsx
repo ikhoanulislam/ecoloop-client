@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { createPickupRequest } from "@/features/requests/request.api";
 
 import {
   ArrowLeft,
@@ -77,6 +79,9 @@ function localToday() {
 export default function PickupWizard() {
 
   const reduced = useReducedMotion();
+  const router = useRouter();
+  const submitLock = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const {
     areas,
@@ -97,8 +102,8 @@ export default function PickupWizard() {
   const [step, setStep] = useState(0);
   const [today, setToday] = useState("");
   const [error, setError] = useState("");
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
+  
+  
 
   const [draft, setDraft] = useState<PickupDraft>({
     items: [],
@@ -143,20 +148,7 @@ export default function PickupWizard() {
     }
   }, [categories, categoriesLoading, categoriesError]);
 
-  useEffect(() => {
 
-    if (!file) {
-      setPreview("");
-      return;
-    }
-
-    const url = URL.createObjectURL(file);
-
-    setPreview(url);
-
-    return () => URL.revokeObjectURL(url);
-
-  }, [file]);
 
   function updateWeight(id: string, weight: number) {
 
@@ -178,7 +170,11 @@ export default function PickupWizard() {
         items: safeWeight > 0
           ? [
               ...remaining,
-              { categoryId: id, estimatedWeight: safeWeight }
+              {
+                ...previous.items.find(item => item.categoryId === id),
+                categoryId: id,
+                estimatedWeight: safeWeight
+              }
             ]
           : remaining
       };
@@ -204,24 +200,6 @@ export default function PickupWizard() {
       item.estimatedWeight * (category?.pricePerKg ?? 0);
 
   }, 0);
-
-  function selectImage(image?: File) {
-
-    if (!image) return;
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(image.type)) {
-      toast.error("Please select a JPG, PNG or WebP image.");
-      return;
-    }
-
-    if (image.size > 5 * 1024 * 1024) {
-      toast.error("Image must be smaller than 5 MB.");
-      return;
-    }
-
-    setFile(image);
-
-  }
 
   function validateStep() {
 
@@ -298,22 +276,67 @@ export default function PickupWizard() {
 
   }
 
-  function next() {
+  async function next() {
+
+    if (submitLock.current) return;
 
     if (!validateStep()) return;
 
     if (step < 3) {
-
       setStep(previous => previous + 1);
-
-    } else {
-
-      toast.info(
-        "Request validated. Submission requires backend integration."
-      );
-
+      return;
     }
 
+    const parsed = pickupSchema.safeParse(draft);
+
+    if (!parsed.success) {
+      setError(
+        parsed.error.issues[0]?.message ||
+        "Please review your pickup details."
+      );
+      return;
+    }
+
+    submitLock.current = true;
+    setSubmitting(true);
+    setError("");
+
+    try {
+
+      const result = await createPickupRequest({
+        ...parsed.data,
+        items: parsed.data.items.map(item => ({
+          categoryId: item.categoryId,
+          estimatedWeight: item.estimatedWeight,
+          description: item.description || ""
+        }))
+      });
+
+      if (!result.success || !result.data?._id) {
+        throw new Error("Unable to confirm pickup submission");
+      }
+
+      toast.success("Pickup request submitted successfully!");
+
+      router.replace(
+        `/dashboard/requests/${result.data._id}`
+      );
+
+    } catch (err) {
+
+      const message = err instanceof Error
+        ? err.message
+        : "Unable to submit pickup request";
+
+      setError(
+        `${message}. Check My Requests before retrying.`
+      );
+
+      toast.error(message);
+
+      submitLock.current = false;
+      setSubmitting(false);
+    }
   }
 
   function goBack() {
@@ -519,6 +542,40 @@ export default function PickupWizard() {
                               </button>
 
                             </div>
+                            {weight > 0 && (
+                              <div className="mt-4 border-t border-slate-200 pt-4">
+                                <label
+                                  htmlFor={`description-${category._id}`}
+                                  className="text-xs font-semibold text-[#123b2b]"
+                                >
+                                  Material notes (optional)
+                                </label>
+
+                                <textarea
+                                  id={`description-${category._id}`}
+                                  value={draft.items.find(
+                                    item => item.categoryId === category._id
+                                  )?.description || ""}
+                                  maxLength={1000}
+                                  rows={3}
+                                  placeholder="Describe this material..."
+                                  onChange={event => {
+                                    const description = event.target.value;
+
+                                    setDraft(previous => ({
+                                      ...previous,
+                                      items: previous.items.map(item =>
+                                        item.categoryId === category._id
+                                          ? { ...item, description }
+                                          : item
+                                      )
+                                    }));
+                                  }}
+                                  className="mt-2 w-full resize-y rounded-lg border border-slate-200 bg-white p-3 text-sm outline-none focus:border-[#28724d]"
+                                />
+                              </div>
+                            )}
+
 
                           </div>
 
@@ -550,63 +607,7 @@ export default function PickupWizard() {
 
                   </div>
 
-                  <div className="mt-6">
-
-                    <p className="pickup-label">
-                      Waste photograph (optional)
-                    </p>
-
-                    {preview ? (
-
-                      <div className="relative h-48 overflow-hidden rounded-xl bg-[#f1f3ed]">
-
-                        <Image
-                          src={preview}
-                          alt="Selected waste photograph"
-                          fill
-                          unoptimized
-                          className="object-contain"
-                        />
-
-                        <button
-                          type="button"
-                          aria-label="Remove photograph"
-                          onClick={() => setFile(null)}
-                          className="absolute right-3 top-3 rounded-full bg-white p-2 shadow"
-                        >
-                          <X size={18}/>
-                        </button>
-
-                      </div>
-
-                    ) : (
-
-                      <label className="flex cursor-pointer flex-col items-center gap-3 rounded-xl border-2 border-dashed border-[#123b2b]/20 bg-[#f8faf6] p-8 text-center">
-
-                        <UploadCloud size={32} className="text-[#28724d]"/>
-
-                        <span className="text-sm font-semibold">
-                          Choose a waste photograph
-                        </span>
-
-                        <span className="text-xs text-slate-500">
-                          JPG, PNG or WebP - maximum 5 MB
-                        </span>
-
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          className="sr-only"
-                          onChange={event => selectImage(
-                            event.target.files?.[0]
-                          )}
-                        />
-
-                      </label>
-
-                    )}
-
-                  </div>
+                  
 
                 </>
 
@@ -830,7 +831,7 @@ export default function PickupWizard() {
 
                         <button
                           type="button"
-                          onClick={() => setStep(0)}
+                          disabled={submitting} onClick={() => setStep(0)}
                           className="text-sm font-medium text-[#28724d]"
                         >
                           Edit
@@ -846,7 +847,14 @@ export default function PickupWizard() {
                             {categories.find(c => c._id === item.categoryId)?.name}
                           </span>
 
-                          <strong>{item.estimatedWeight} kg</strong>
+                          <div className="text-right">
+                            <strong>{item.estimatedWeight} kg</strong>
+                            {item.description && (
+                              <p className="mt-2 max-w-60 break-words text-xs text-slate-500">
+                                {item.description}
+                              </p>
+                            )}
+                          </div>
 
                         </div>
 
@@ -858,21 +866,7 @@ export default function PickupWizard() {
                         </p>
                       )}
 
-                      {preview && (
-
-                        <div className="relative mt-4 h-32 overflow-hidden rounded-lg">
-
-                          <Image
-                            src={preview}
-                            alt="Waste photograph"
-                            fill
-                            unoptimized
-                            className="object-contain"
-                          />
-
-                        </div>
-
-                      )}
+                      
 
                     </div>
 
@@ -884,7 +878,7 @@ export default function PickupWizard() {
 
                         <button
                           type="button"
-                          onClick={() => setStep(1)}
+                          disabled={submitting} onClick={() => setStep(1)}
                           className="text-sm font-medium text-[#28724d]"
                         >
                           Edit
@@ -910,7 +904,7 @@ export default function PickupWizard() {
 
                         <button
                           type="button"
-                          onClick={() => setStep(2)}
+                          disabled={submitting} onClick={() => setStep(2)}
                           className="text-sm font-medium text-[#28724d]"
                         >
                           Edit
@@ -950,7 +944,7 @@ export default function PickupWizard() {
 
             <button
               type="button"
-              disabled={step === 0}
+              disabled={step === 0 || submitting}
               onClick={goBack}
               className="flex min-h-12 items-center gap-2 rounded-lg border border-slate-200 px-5 text-sm font-medium disabled:opacity-40"
             >
@@ -960,10 +954,10 @@ export default function PickupWizard() {
 
             <button
               type="button"
-              onClick={next} disabled={categoriesLoading || !!categoriesError || categories.length === 0}
+              onClick={next} disabled={submitting || categoriesLoading || !!categoriesError || categories.length === 0}
               className="flex min-h-12 items-center gap-3 rounded-lg bg-[#123b2b] px-6 text-sm font-semibold text-white hover:bg-[#09291f] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {step === 3 ? "Validate Request" : "Continue"}
+              {submitting ? "Submitting..." : step === 3 ? "Submit Pickup Request" : "Continue"}
               <ArrowRight size={18}/>
             </button>
 
@@ -1073,5 +1067,7 @@ export default function PickupWizard() {
     </div>
   );
 }
+
+
 
 

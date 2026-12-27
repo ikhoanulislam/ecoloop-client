@@ -1,6 +1,7 @@
 ﻿export interface PickupItem {
   categoryId: string;
   estimatedWeight: number;
+  description?: string;
 }
 
 export interface PickupDraft {
@@ -27,3 +28,4 @@ export type PaymentStatus =
 export type ProcessingStatus =
   | "PENDING"
   | "PROCESSED";
+

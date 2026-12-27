@@ -3,6 +3,7 @@
 export const wasteStepSchema = z.array(
   z.object({
     categoryId: z.string().min(1),
+    description: z.string().trim().max(1000).optional(),
     estimatedWeight: z.number()
       .finite()
       .min(0.1, "Minimum weight is 0.1 kg")
@@ -38,3 +39,4 @@ export const pickupSchema = z.object({
   preferredTime: scheduleStepSchema.shape.preferredTime,
   description: z.string().max(1000),
 });
+
