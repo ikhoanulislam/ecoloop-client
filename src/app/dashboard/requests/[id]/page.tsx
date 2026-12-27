@@ -1,6 +1,4 @@
-﻿import { notFound } from "next/navigation";
-import { demoRequests } from "@/data/demo-requests";
-import RequestDetails from "@/components/customer/request-details";
+﻿import LiveRequestDetails from "@/components/customer/live-request-details";
 
 export default async function RequestDetailsPage({
   params
@@ -9,9 +7,5 @@ export default async function RequestDetailsPage({
 }) {
   const { id } = await params;
 
-  const request = demoRequests.find(item => item.id === id);
-
-  if (!request) notFound();
-
-  return <RequestDetails request={request} />;
+  return <LiveRequestDetails id={id} />;
 }

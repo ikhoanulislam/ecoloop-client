@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -10,7 +10,11 @@ import {
   ChevronRight
 } from "lucide-react";
 
-import { demoRequests } from "@/data/demo-requests";
+import { getMyRequests } from "@/features/requests/request.api";
+import type {
+  WasteRequest,
+  RequestQuery
+} from "@/features/requests/request.types";
 import StatusBadge from "@/components/dashboard/status-badge";
 import EmptyState from "@/components/dashboard/empty-state";
 
@@ -38,39 +42,83 @@ export default function RequestTable() {
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
 
-  const filtered = demoRequests
-    .filter(request => {
-      const text = [
-        request.id,
-        request.areaName,
-        ...request.items.map(item => item.categoryName),
-      ].join(" ").toLowerCase();
+  const [rows, setRows] = useState<WasteRequest[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
 
-      return text.includes(search.trim().toLowerCase()) &&
-        (status === "ALL" || request.status === status);
-    })
-    .sort((a, b) => {
-      if (sort === "oldest")
-        return a.createdAt.localeCompare(b.createdAt);
+  const currentPage = page;
 
-      if (sort === "highest")
-        return (b.finalFee ?? b.estimatedFee) -
-          (a.finalFee ?? a.estimatedFee);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 350);
 
-      if (sort === "lowest")
-        return (a.finalFee ?? a.estimatedFee) -
-          (b.finalFee ?? b.estimatedFee);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-      return b.createdAt.localeCompare(a.createdAt);
-    });
+  useEffect(() => {
+    let cancelled = false;
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const currentPage = Math.min(page, totalPages);
+    async function load() {
+      setLoading(true);
+      setError("");
 
-  const rows = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+      try {
+        const result = await getMyRequests({
+          search: debouncedSearch,
+          page,
+          limit: pageSize,
+          status: (
+            status === "ALL" ? "all" : status
+          ) as RequestQuery["status"],
+          sort: (
+            sort === "highest"
+              ? "fee-high"
+              : sort === "lowest"
+                ? "fee-low"
+                : sort
+          ) as RequestQuery["sort"]
+        });
+
+        if (cancelled) return;
+
+        const pages = Math.max(1, result.pagination.totalPages);
+
+        if (page > pages) {
+          setPage(pages);
+          return;
+        }
+
+        setRows(result.data);
+        setTotal(result.pagination.total);
+        setTotalPages(pages);
+
+      } catch (err) {
+        if (!cancelled) {
+          setRows([]);
+          setTotal(0);
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load pickup requests"
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedSearch, status, sort, page, revision]);
 
   return (
     <div className="space-y-6">
@@ -102,7 +150,7 @@ export default function RequestTable() {
 
             <input
               aria-label="Search requests"
-              value={search}
+              value={search} maxLength={100}
               onChange={e => {
                 setSearch(e.target.value);
                 setPage(1);
@@ -144,10 +192,33 @@ export default function RequestTable() {
           </select>
         </div>
 
-        {rows.length === 0 ? (
+        {loading ? (
+          <div role="status" className="space-y-3 py-5">
+            {[1, 2, 3, 4, 5].map(item => (
+              <div
+                key={item}
+                className="h-16 animate-pulse rounded-xl bg-slate-100"
+              />
+            ))}
+            <p className="text-sm text-slate-500">
+              Loading your pickup requests...
+            </p>
+          </div>
+        ) : error ? (
+          <div role="alert" className="rounded-xl bg-red-50 p-6">
+            <p className="text-sm text-red-700">{error}</p>
+            <button
+              type="button"
+              onClick={() => setRevision(value => value + 1)}
+              className="mt-3 text-sm font-semibold text-red-800 underline"
+            >
+              Try again
+            </button>
+          </div>
+        ) : rows.length === 0 ? (
           <EmptyState
             title="No requests available"
-            description="No records match your filters, or the live request service is not connected."
+            description="No pickup requests match your current filters."
             actionLabel="Request Pickup"
             actionHref="/dashboard/request-pickup"
           />
@@ -166,10 +237,10 @@ export default function RequestTable() {
 
               <tbody className="divide-y">
                 {rows.map(request => (
-                  <tr key={request.id} className="hover:bg-green-50/40">
+                  <tr key={request._id} className="hover:bg-green-50/40">
 
                     <td className="p-4 font-bold text-green-900">
-                      {request.id}
+                      {request.requestNumber}
                     </td>
 
                     <td className="p-4">
@@ -197,7 +268,7 @@ export default function RequestTable() {
 
                     <td className="p-4">
                       <Link
-                        href={`/dashboard/requests/${request.id}`}
+                        href={`/dashboard/requests/${request._id}`}
                         className="inline-flex items-center gap-1 font-semibold text-green-800"
                       >
                         Details <ArrowUpRight size={15} />
@@ -214,13 +285,13 @@ export default function RequestTable() {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t pt-5">
 
           <p className="text-sm text-slate-500">
-            {filtered.length} matching requests
+            {loading ? "Loading requests..." : error ? "Requests unavailable" : `${total} matching requests`}
           </p>
 
           <div className="flex items-center gap-3">
             <button
               aria-label="Previous page"
-              disabled={currentPage === 1}
+              disabled={loading || !!error || currentPage === 1}
               onClick={() => setPage(currentPage - 1)}
               className="rounded-lg border p-2 disabled:opacity-40"
             >
@@ -233,7 +304,7 @@ export default function RequestTable() {
 
             <button
               aria-label="Next page"
-              disabled={currentPage === totalPages}
+              disabled={loading || !!error || currentPage >= totalPages}
               onClick={() => setPage(currentPage + 1)}
               className="rounded-lg border p-2 disabled:opacity-40"
             >
@@ -246,3 +317,6 @@ export default function RequestTable() {
     </div>
   );
 }
+
+
+
