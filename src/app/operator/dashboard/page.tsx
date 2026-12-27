@@ -141,3 +141,6 @@ export default function OperatorDashboard() {
   );
 }
 
+
+export const instant = false;
+

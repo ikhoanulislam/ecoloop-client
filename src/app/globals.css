@@ -1652,3 +1652,10 @@ button:disabled {
 
 /* END ECOLOOP FINAL QUALITY POLISH */
 
+
+/* ECOLOOP LOCAL FONT */
+
+body {
+    --font-geist: var(--font-geist-sans);
+}
+

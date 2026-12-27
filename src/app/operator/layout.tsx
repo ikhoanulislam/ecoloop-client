@@ -8,3 +8,6 @@ export default function OperatorLayout({
 }) {
   return <RoleGuard role="operator">{children}</RoleGuard>;
 }
+
+export const instant = false;
+

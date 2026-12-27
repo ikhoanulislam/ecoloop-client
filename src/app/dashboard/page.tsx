@@ -133,3 +133,6 @@ export default function CustomerDashboard() {
   );
 }
 
+
+export const instant = false;
+

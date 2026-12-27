@@ -181,3 +181,6 @@ export default function AdminDashboard() {
   );
 }
 
+
+export const instant = false;
+

@@ -8,3 +8,6 @@ export default function AdminLayout({
 }) {
   return <RoleGuard role="admin">{children}</RoleGuard>;
 }
+
+export const instant = false;
+

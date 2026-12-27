@@ -4,14 +4,10 @@ import ScrollProgress from "@/components/animations/scroll-progress";
 import EcoAIChatbot from "@/components/chatbot/eco-ai-chatbot";
 import { Toaster } from "sonner";
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
-});
+
 
 export const metadata: Metadata = {
   title: {
@@ -29,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geist.variable} antialiased`}>
+      <body className={`${GeistSans.variable} antialiased`}>
         {children}
         <Toaster richColors position="top-right" />
         <EcoAIChatbot />
@@ -39,6 +35,7 @@ export default function RootLayout({
     </html>
   );
 }
+
 
 
 

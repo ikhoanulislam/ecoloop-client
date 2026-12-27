@@ -8,3 +8,6 @@ export default function CustomerLayout({
 }) {
   return <RoleGuard role="customer">{children}</RoleGuard>;
 }
+
+export const instant = false;
+
