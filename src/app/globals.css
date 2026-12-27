@@ -1546,3 +1546,109 @@ button:focus-visible {
 
 /* END ECOLOOP FINAL AI ASSISTANT */
 
+
+/* ECOLOOP FINAL QUALITY POLISH */
+
+html {
+  scroll-padding-top: 96px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: #c4ee91;
+  color: #123b2b;
+}
+
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid #28724d;
+  outline-offset: 4px;
+}
+
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.pro-heading,
+.pro-display {
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.pro-description {
+  text-wrap: pretty;
+}
+
+.eco-ai-message {
+  overflow-wrap: anywhere;
+}
+
+.eco-ai-messages {
+  scrollbar-width: thin;
+  scrollbar-color: #bdcfc2 transparent;
+}
+
+.dashboard-workspace main {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+
+  html {
+    scroll-padding-top: 80px;
+  }
+
+  .dashboard-workspace main {
+    max-width: 100%;
+  }
+
+  .eco-ai-header button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .eco-ai-suggestions button {
+    min-height: 44px;
+  }
+
+  .eco-ai-input button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .eco-ai-input textarea {
+    font-size: 16px;
+  }
+
+  dialog {
+    max-width: calc(100vw - 24px);
+    max-height: 90dvh;
+    overscroll-behavior: contain;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  .pro-image img,
+  .eco-journey-photo img {
+    transition: none !important;
+  }
+
+}
+
+/* END ECOLOOP FINAL QUALITY POLISH */
+

@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# EcoLoop
+
+### Collect. Recycle. Renew.
+
+A smart waste collection and recycling platform designed
+to simplify responsible waste management.
+
+## Features
+
+- Responsive sustainability-focused public website
+- Interactive waste category directory
+- Multi-step waste pickup request interface
+- Customer, Operator and Admin dashboards
+- Request tracking and recycling management interfaces
+- EcoAI sustainability assistant interface
+- Responsive mobile navigation
+- Interactive charts and animations
+
+## Technology Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- Motion
+- Lucide React
+- Recharts
+- React Hook Form
+- Zod
+- Better Auth client
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+    npm install
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Start the development server:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+    npm run dev
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open http://localhost:3000.
 
-## Learn More
+## Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+Create a local .env.local file.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    NEXT_PUBLIC_APP_NAME=EcoLoop
+    NEXT_PUBLIC_APP_URL=http://localhost:3000
+    NEXT_PUBLIC_API_URL=http://localhost:5000
+    NEXT_PUBLIC_DASHBOARD_PREVIEW=false
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Never commit private credentials or server API keys.
 
-## Deploy on Vercel
+## Production Build
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+    npm run build
+    npm run start
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Status
+
+Frontend interfaces are implemented.
+Backend integration, live authentication, database operations,
+payments and Gemini configuration are under development.
+
+Demo data is used in selected development interfaces.
+
+## Design Philosophy
+
+Accessible, responsive and intuitive digital experiences
+for responsible waste collection and recycling.
+
+---
+EcoLoop - Collect. Recycle. Renew.
