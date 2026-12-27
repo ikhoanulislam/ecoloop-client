@@ -6,6 +6,15 @@ const apiURL = (
 ).replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/ixvyxhmv/image/upload/**",
+      },
+    ],
+  },
   cacheComponents: true,
   partialPrefetching: false,
 
@@ -29,3 +38,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
