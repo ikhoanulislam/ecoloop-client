@@ -1,5 +1,7 @@
 ﻿"use client";
 
+import Image from "next/image";
+
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
@@ -250,7 +252,25 @@ export default function LiveRequestDetails({
 
                       </div>
 
-                      {item.description && (
+                      {item.image && (
+                        <div className="mt-4 max-w-sm">
+                          <p className="mb-2 text-xs font-semibold text-slate-500">
+                            Material photograph
+                          </p>
+
+                          <div className="relative aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                            <Image
+                              src={item.image}
+                              alt={`${item.categoryName} photograph`}
+                              fill
+                              sizes="(max-width: 640px) 90vw, 384px"
+                              className="object-contain"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+{item.description && (
                         <p className="mt-3 break-words text-sm text-slate-600">
                           {item.description}
                         </p>
@@ -407,3 +427,4 @@ export default function LiveRequestDetails({
     </div>
   );
 }
+

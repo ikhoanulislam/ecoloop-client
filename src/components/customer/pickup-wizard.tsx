@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import WastePhotoUpload from "@/components/customer/waste-photo-upload";
+import type { WasteImageUpload } from "@/features/requests/waste-upload.api";
 import { useRouter } from "next/navigation";
 import { createPickupRequest } from "@/features/requests/request.api";
 
@@ -83,6 +85,43 @@ export default function PickupWizard() {
   const submitLock = useRef(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const [photos, setPhotos] = useState<
+    Record<string, WasteImageUpload>
+  >({});
+
+  const busyUploads = useRef(new Set<string>());
+  const [uploadCount, setUploadCount] = useState(0);
+
+  function updatePhoto(
+    categoryId: string,
+    image?: WasteImageUpload
+  ) {
+    setPhotos(previous => {
+      const next = { ...previous };
+
+      if (image) {
+        next[categoryId] = image;
+      } else {
+        delete next[categoryId];
+      }
+
+      return next;
+    });
+  }
+
+  function updateUploadBusy(
+    categoryId: string,
+    busy: boolean
+  ) {
+    if (busy) {
+      busyUploads.current.add(categoryId);
+    } else {
+      busyUploads.current.delete(categoryId);
+    }
+
+    setUploadCount(busyUploads.current.size);
+  }
+
   const {
     areas,
     loading: areasLoading,
@@ -152,12 +191,21 @@ export default function PickupWizard() {
 
   function updateWeight(id: string, weight: number) {
 
+    if (submitLock.current || busyUploads.current.has(id)) {
+      return;
+    }
+
     if (!Number.isFinite(weight)) return;
 
     const safeWeight = Math.min(
       1000,
       Math.max(0, Math.round(weight * 10) / 10)
     );
+
+    if (safeWeight === 0) {
+      updatePhoto(id, undefined);
+    }
+
 
     setDraft(previous => {
 
@@ -278,6 +326,11 @@ export default function PickupWizard() {
 
   async function next() {
 
+    if (busyUploads.current.size > 0) {
+      setError("Please wait until image uploads finish.");
+      return;
+    }
+
     if (submitLock.current) return;
 
     if (!validateStep()) return;
@@ -308,7 +361,8 @@ export default function PickupWizard() {
         items: parsed.data.items.map(item => ({
           categoryId: item.categoryId,
           estimatedWeight: item.estimatedWeight,
-          description: item.description || ""
+          description: item.description || "",
+          imageUploadId: photos[item.categoryId]?.uploadId
         }))
       });
 
@@ -340,6 +394,10 @@ export default function PickupWizard() {
   }
 
   function goBack() {
+
+    if (submitLock.current || busyUploads.current.size > 0) {
+      return;
+    }
 
     setError("");
     setStep(previous => Math.max(0, previous - 1));
@@ -506,7 +564,7 @@ export default function PickupWizard() {
                               <button
                                 type="button"
                                 aria-label={`Decrease ${category.name} weight`}
-                                disabled={weight === 0}
+                                disabled={weight === 0 || submitting || busyUploads.current.has(category._id)}
                                 onClick={() => updateWeight(category._id, weight - 1)}
                                 className="pickup-weight-button"
                               >
@@ -520,6 +578,7 @@ export default function PickupWizard() {
                                 max={1000}
                                 step={0.1}
                                 value={weight}
+                                disabled={submitting || busyUploads.current.has(category._id)}
                                 onChange={event => updateWeight(
                                   category._id,
                                   Number(event.target.value)
@@ -534,7 +593,7 @@ export default function PickupWizard() {
                               <button
                                 type="button"
                                 aria-label={`Increase ${category.name} weight`}
-                                disabled={weight >= 1000}
+                                disabled={weight >= 1000 || submitting || busyUploads.current.has(category._id)}
                                 onClick={() => updateWeight(category._id, weight + 1)}
                                 className="pickup-weight-button"
                               >
@@ -544,7 +603,20 @@ export default function PickupWizard() {
                             </div>
                             {weight > 0 && (
                               <div className="mt-4 border-t border-slate-200 pt-4">
-                                <label
+                                <WastePhotoUpload
+                                  value={photos[category._id]}
+                                  disabled={submitting}
+                                  onChange={image =>
+                                    updatePhoto(category._id, image)
+                                  }
+                                  onBusyChange={busy =>
+                                    updateUploadBusy(category._id, busy)
+                                  }
+                                />
+
+                                <div className="mt-4"/>
+
+<label
                                   htmlFor={`description-${category._id}`}
                                   className="text-xs font-semibold text-[#123b2b]"
                                 >
@@ -849,6 +921,18 @@ export default function PickupWizard() {
 
                           <div className="text-right">
                             <strong>{item.estimatedWeight} kg</strong>
+
+                            {photos[item.categoryId] && (
+                              <div className="relative ml-auto mt-3 h-24 w-32 overflow-hidden rounded-lg border border-slate-200">
+                                <Image
+                                  src={photos[item.categoryId].url}
+                                  alt="Waste material photograph"
+                                  fill
+                                  sizes="128px"
+                                  className="object-cover"
+                                />
+                              </div>
+                            )}
                             {item.description && (
                               <p className="mt-2 max-w-60 break-words text-xs text-slate-500">
                                 {item.description}
@@ -944,7 +1028,7 @@ export default function PickupWizard() {
 
             <button
               type="button"
-              disabled={step === 0 || submitting}
+              disabled={step === 0 || submitting || uploadCount > 0}
               onClick={goBack}
               className="flex min-h-12 items-center gap-2 rounded-lg border border-slate-200 px-5 text-sm font-medium disabled:opacity-40"
             >
@@ -954,10 +1038,10 @@ export default function PickupWizard() {
 
             <button
               type="button"
-              onClick={next} disabled={submitting || categoriesLoading || !!categoriesError || categories.length === 0}
+              onClick={next} disabled={submitting || uploadCount > 0 || categoriesLoading || !!categoriesError || categories.length === 0}
               className="flex min-h-12 items-center gap-3 rounded-lg bg-[#123b2b] px-6 text-sm font-semibold text-white hover:bg-[#09291f] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? "Submitting..." : step === 3 ? "Submit Pickup Request" : "Continue"}
+              {submitting ? "Submitting..." : uploadCount > 0 ? "Uploading photographs..." : step === 3 ? "Submit Pickup Request" : "Continue"}
               <ArrowRight size={18}/>
             </button>
 
@@ -1067,6 +1151,7 @@ export default function PickupWizard() {
     </div>
   );
 }
+
 
 
 

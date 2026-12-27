@@ -20,6 +20,7 @@ export type ProcessingStatus =
   | "PROCESSED";
 
 export interface RequestItemInput {
+  imageUploadId?: string;
   categoryId: string;
   estimatedWeight: number;
   description?: string;
@@ -110,3 +111,4 @@ export interface RequestListResponse {
     totalPages: number;
   };
 }
+
