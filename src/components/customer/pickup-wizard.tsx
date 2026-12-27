@@ -30,7 +30,7 @@ import { toast } from "sonner";
 import { useRef } from "react";
 import { usePublicCategories } from "@/features/categories/use-public-categories";
 import CategoryFeedback from "@/components/categories/category-feedback";
-import { demoServiceAreas } from "@/data/service-areas";
+import { usePublicAreas } from "@/features/areas/use-public-areas";
 
 import {
   wasteStepSchema,
@@ -55,7 +55,7 @@ const slots = [
 ];
 
 
-const areas = demoServiceAreas.filter(a => a.active);
+
 
 const money = (amount: number) =>
   new Intl.NumberFormat("en-BD", {
@@ -77,6 +77,13 @@ function localToday() {
 export default function PickupWizard() {
 
   const reduced = useReducedMotion();
+
+  const {
+    areas,
+    loading: areasLoading,
+    error: areasError,
+    reload: reloadAreas
+  } = usePublicAreas();
 
   const {
     categories,
@@ -263,7 +270,17 @@ export default function PickupWizard() {
 
     if (step === 1 || step === 3) {
 
-      if (!areas.some(area => area.id === draft.areaId)) {
+      if (areasLoading || areasError) {
+        setError("Please load the available service areas.");
+        return false;
+      }
+
+      if (areas.length === 0) {
+        setError("No active service areas are available.");
+        return false;
+      }
+
+      if (!areas.some(area => area._id === draft.areaId)) {
         setError("Please select an available service area.");
         return false;
       }
@@ -613,12 +630,31 @@ export default function PickupWizard() {
 
                     <div>
 
-                      <label htmlFor="area" className="pickup-label">
+                      {areasError && (
+  <div role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+    <p>{areasError}</p>
+    <button
+      type="button"
+      onClick={reloadAreas}
+      className="mt-2 font-semibold underline"
+    >
+      Retry loading areas
+    </button>
+  </div>
+)}
+
+{!areasLoading && !areasError && areas.length === 0 && (
+  <p className="mb-4 rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
+    No collection coverage is currently available.
+  </p>
+)}
+
+<label htmlFor="area" className="pickup-label">
                         Service area
                       </label>
 
                       <select
-                        id="area"
+                        id="area" disabled={areasLoading || !!areasError || areas.length === 0}
                         value={draft.areaId}
                         onChange={event => setDraft(previous => ({
                           ...previous,
@@ -627,11 +663,19 @@ export default function PickupWizard() {
                         className="pickup-field"
                       >
 
-                        <option value="">Select service area</option>
+                        <option value="">
+  {areasLoading
+    ? "Loading service areas..."
+    : areasError
+      ? "Unable to load areas"
+      : areas.length === 0
+        ? "No service areas available"
+        : "Select service area"}
+</option>
 
                         {areas.map(area => (
-                          <option key={area.id} value={area.id}>
-                            {area.name}
+                          <option key={area._id} value={area._id}>
+                            {area.name} - {area.city}
                           </option>
                         ))}
 
@@ -849,7 +893,7 @@ export default function PickupWizard() {
                       </div>
 
                       <p className="mt-4 text-sm font-medium">
-                        {areas.find(area => area.id === draft.areaId)?.name}
+                        {areas.find(area => area._id === draft.areaId)?.name}
                       </p>
 
                       <p className="mt-2 break-words text-sm text-slate-600">
@@ -1019,7 +1063,7 @@ export default function PickupWizard() {
           </div>
 
           <p className="mt-4 text-xs text-amber-700">
-            Live category rates. Service areas are currently in preview.
+            Live category rates and service area availability.
           </p>
 
         </aside>
@@ -1029,4 +1073,5 @@ export default function PickupWizard() {
     </div>
   );
 }
+
 
