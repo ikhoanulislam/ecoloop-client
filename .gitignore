@@ -52,3 +52,6 @@ backups/
 *.backup
 *.v52-backup
 *.log
+
+# Local source backups
+*.bak
