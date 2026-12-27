@@ -27,7 +27,9 @@ import {
 } from "motion/react";
 
 import { toast } from "sonner";
-import { demoCategories } from "@/data/waste-categories";
+import { useRef } from "react";
+import { usePublicCategories } from "@/features/categories/use-public-categories";
+import CategoryFeedback from "@/components/categories/category-feedback";
 import { demoServiceAreas } from "@/data/service-areas";
 
 import {
@@ -52,7 +54,7 @@ const slots = [
   { value: "15:00-18:00", label: "Evening", time: "3 PM - 6 PM" }
 ];
 
-const categories = demoCategories.filter(c => c.active);
+
 const areas = demoServiceAreas.filter(a => a.active);
 
 const money = (amount: number) =>
@@ -76,6 +78,15 @@ export default function PickupWizard() {
 
   const reduced = useReducedMotion();
 
+  const {
+    categories,
+    loading: categoriesLoading,
+    error: categoriesError,
+    reload: reloadCategories
+  } = usePublicCategories();
+
+  const preselectionDone = useRef(false);
+
   const [step, setStep] = useState(0);
   const [today, setToday] = useState("");
   const [error, setError] = useState("");
@@ -92,25 +103,38 @@ export default function PickupWizard() {
   });
 
   useEffect(() => {
-
     setToday(localToday());
+  }, []);
+
+  useEffect(() => {
+    if (
+      categoriesLoading ||
+      categoriesError ||
+      preselectionDone.current
+    ) return;
+
+    preselectionDone.current = true;
 
     const id = new URLSearchParams(
       window.location.search
     ).get("category");
 
-    if (id && categories.some(c => c.id === id)) {
+    const category = categories.find(
+      item => item._id === id || item.slug === id
+    );
 
+    if (category) {
       setDraft(previous => ({
         ...previous,
         items: previous.items.length
           ? previous.items
-          : [{ categoryId: id, estimatedWeight: 1 }]
+          : [{
+              categoryId: category._id,
+              estimatedWeight: 1
+            }]
       }));
-
     }
-
-  }, []);
+  }, [categories, categoriesLoading, categoriesError]);
 
   useEffect(() => {
 
@@ -166,7 +190,7 @@ export default function PickupWizard() {
   const estimatedFee = draft.items.reduce((sum, item) => {
 
     const category = categories.find(
-      c => c.id === item.categoryId
+      c => c._id === item.categoryId
     );
 
     return sum +
@@ -194,11 +218,21 @@ export default function PickupWizard() {
 
   function validateStep() {
 
+    if (categoriesLoading || categoriesError) {
+      setError("Please load the available categories first.");
+      return false;
+    }
+
+    if (categories.length === 0) {
+      setError("No active waste categories are available.");
+      return false;
+    }
+
     setError("");
 
     const result =
       step === 0
-        ? wasteStepSchema.safeParse(draft)
+        ? wasteStepSchema.safeParse(draft.items)
         : step === 1
           ? locationStepSchema.safeParse(draft)
           : step === 2
@@ -219,7 +253,7 @@ export default function PickupWizard() {
     if (step === 0 || step === 3) {
 
       if (!draft.items.every(item =>
-        categories.some(c => c.id === item.categoryId)
+        categories.some(c => c._id === item.categoryId)
       )) {
         setError("Please select available materials.");
         return false;
@@ -369,18 +403,27 @@ export default function PickupWizard() {
                     Select your materials and estimated weight.
                   </p>
 
+                  <div className="mt-7">
+                    <CategoryFeedback
+                      loading={categoriesLoading}
+                      error={categoriesError}
+                      empty={categories.length === 0}
+                      reload={reloadCategories}
+                    />
+                  </div>
+
                   <div className="mt-7 grid gap-4 sm:grid-cols-2">
 
-                    {categories.map(category => {
+                    {!categoriesLoading && !categoriesError && categories.map(category => {
 
                       const weight = draft.items.find(
-                        item => item.categoryId === category.id
+                        item => item.categoryId === category._id
                       )?.estimatedWeight ?? 0;
 
                       return (
 
                         <article
-                          key={category.id}
+                          key={category._id}
                           className={`overflow-hidden rounded-2xl border-2 transition-colors ${
                             weight > 0
                               ? "border-[#28724d] bg-[#f8fbf5]"
@@ -424,7 +467,7 @@ export default function PickupWizard() {
                                 type="button"
                                 aria-label={`Decrease ${category.name} weight`}
                                 disabled={weight === 0}
-                                onClick={() => updateWeight(category.id, weight - 1)}
+                                onClick={() => updateWeight(category._id, weight - 1)}
                                 className="pickup-weight-button"
                               >
                                 <Minus size={18}/>
@@ -438,7 +481,7 @@ export default function PickupWizard() {
                                 step={0.1}
                                 value={weight}
                                 onChange={event => updateWeight(
-                                  category.id,
+                                  category._id,
                                   Number(event.target.value)
                                 )}
                                 className="min-w-0 w-full rounded-lg border border-slate-200 p-2 text-center text-sm"
@@ -452,7 +495,7 @@ export default function PickupWizard() {
                                 type="button"
                                 aria-label={`Increase ${category.name} weight`}
                                 disabled={weight >= 1000}
-                                onClick={() => updateWeight(category.id, weight + 1)}
+                                onClick={() => updateWeight(category._id, weight + 1)}
                                 className="pickup-weight-button"
                               >
                                 <Plus size={18}/>
@@ -756,7 +799,7 @@ export default function PickupWizard() {
                         <div key={item.categoryId} className="mt-4 flex justify-between gap-3 text-sm">
 
                           <span>
-                            {categories.find(c => c.id === item.categoryId)?.name}
+                            {categories.find(c => c._id === item.categoryId)?.name}
                           </span>
 
                           <strong>{item.estimatedWeight} kg</strong>
@@ -873,8 +916,8 @@ export default function PickupWizard() {
 
             <button
               type="button"
-              onClick={next}
-              className="flex min-h-12 items-center gap-3 rounded-lg bg-[#123b2b] px-6 text-sm font-semibold text-white hover:bg-[#09291f]"
+              onClick={next} disabled={categoriesLoading || !!categoriesError || categories.length === 0}
+              className="flex min-h-12 items-center gap-3 rounded-lg bg-[#123b2b] px-6 text-sm font-semibold text-white hover:bg-[#09291f] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {step === 3 ? "Validate Request" : "Continue"}
               <ArrowRight size={18}/>
@@ -909,7 +952,7 @@ export default function PickupWizard() {
             {draft.items.map(item => {
 
               const category = categories.find(
-                c => c.id === item.categoryId
+                c => c._id === item.categoryId
               );
 
               return (
@@ -976,7 +1019,7 @@ export default function PickupWizard() {
           </div>
 
           <p className="mt-4 text-xs text-amber-700">
-            Preview rates and service areas.
+            Live category rates. Service areas are currently in preview.
           </p>
 
         </aside>
@@ -986,3 +1029,4 @@ export default function PickupWizard() {
     </div>
   );
 }
+
