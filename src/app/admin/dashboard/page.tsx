@@ -1,186 +1,277 @@
-﻿import DashboardWelcome from "@/components/dashboard/dashboard-welcome";
+﻿"use client";
+
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import {
-  Users,
-  Truck,
-  ClipboardList,
-  Recycle,
-  Wallet,
-  Clock,
-  Layers,
-  MapPin,
-  ArrowUpRight
-} from "lucide-react";
+  BarChart, Bar, XAxis, YAxis, Tooltip,
+  ResponsiveContainer, CartesianGrid,
+  AreaChart, Area
+} from "recharts";
 
-import StatCard from "@/components/dashboard/stat-card";
-import AdminAnalytics from "@/components/admin/admin-analytics";
+import AdminDashboardHeader from "@/components/admin/admin-dashboard-header";
+import AdminLiveKpis from "@/components/admin/admin-live-kpis";
+import { useAdminAnalytics } from "@/features/analytics/use-admin-analytics";
 
-import { demoRequests } from "@/data/demo-requests";
-import { operatorRequests } from "@/data/operator-requests";
-import { operators, adminPreview } from "@/data/admin-preview";
+const money = (value: number) =>
+  new Intl.NumberFormat("en-BD", {
+    style: "currency",
+    currency: "BDT"
+  }).format(value / 100);
 
-export default function AdminDashboard() {
-  const requests = Array.from(
-    new Map(
-      [...demoRequests, ...operatorRequests]
-        .map(request => [request.id, request])
-    ).values()
-  );
+const weight = (value: number) =>
+  `${value.toLocaleString("en-BD")} kg`;
 
-  const customers = new Set(
-    requests.map(request => request.customerId)
-  ).size;
-
-  const collected = requests.reduce(
-    (sum, request) => sum + request.items.reduce(
-      (total, item) => total + (item.actualWeight ?? 0), 0
-    ), 0
-  );
-
-  const revenue = requests
-    .filter(request => request.paymentStatus === "PAID")
-    .reduce((sum, request) => sum + (request.finalFee ?? 0), 0);
-
-  const pending = requests.filter(
-    request => request.status === "REQUESTED"
-  ).length;
-
-  const modules = [
-    {
-      name: "Waste Categories",
-      description: "Manage categories and pricing",
-      href: "/admin/categories",
-      icon: Layers
-    },
-    {
-      name: "Operators",
-      description: "Manage collection personnel",
-      href: "/admin/operators",
-      icon: Users
-    },
-    {
-      name: "Service Areas",
-      description: "Manage collection coverage",
-      href: "/admin/areas",
-      icon: MapPin
-    },
-    {
-      name: "Pickup Requests",
-      description: "Review and assign requests",
-      href: "/admin/requests",
-      icon: ClipboardList
-    },
-    {
-      name: "Recycling Centers",
-      description: "Manage recovery destinations",
-      href: "/admin/recycling-centers",
-      icon: Recycle
-    },
-  ];
-
+function Panel({
+  title, loading, error, retry, children
+}: {
+  title: string;
+  loading: boolean;
+  error: string | null;
+  retry: () => void;
+  children: ReactNode;
+}) {
   return (
-    <div className="space-y-8">
-      <DashboardWelcome role="admin"/>
-
-      <section className="rounded-3xl bg-[#14532d] p-8 text-white md:p-10">
-        <p className="text-xs font-bold tracking-widest text-green-200">
-          ADMINISTRATION WORKSPACE
-        </p>
-
-        <h2 className="mt-4 text-3xl font-bold md:text-4xl">
-          Manage a greener future.
-        </h2>
-
-        <p className="mt-4 max-w-xl leading-7 text-green-100">
-          Monitor platform activity, manage collection operations
-          and improve recycling performance.
-        </p>
-
-        <Link
-          href="/admin/requests"
-          className="mt-7 inline-flex rounded-xl bg-white px-6 py-3 font-semibold text-green-900"
-        >
-          Review Pickup Requests
-        </Link>
-      </section>
-
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard
-          label="Customers with Requests"
-          value={adminPreview ? customers : "--"}
-          icon={Users}
-        />
-
-        <StatCard
-          label="Active Operators"
-          value={adminPreview
-            ? operators.filter(o => o.active).length
-            : "--"}
-          icon={Truck}
-        />
-
-        <StatCard
-          label="Total Requests"
-          value={adminPreview ? requests.length : "--"}
-          icon={ClipboardList}
-        />
-
-        <StatCard
-          label="Collected Waste"
-          value={adminPreview ? `${collected} kg` : "--"}
-          icon={Recycle}
-        />
-
-        <StatCard
-          label="Paid Collection Fees"
-          value={adminPreview ? `BDT ${revenue}` : "--"}
-          icon={Wallet}
-        />
-
-        <StatCard
-          label="Pending Approval"
-          value={adminPreview ? pending : "--"}
-          icon={Clock}
-        />
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 dark:border-white/10 dark:bg-slate-900">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="font-bold">{title}</h2>
+        <button onClick={retry} disabled={loading}
+          className="text-xs font-semibold text-green-700 disabled:opacity-50 dark:text-green-300">
+          Refresh
+        </button>
       </div>
 
-      <AdminAnalytics requests={requests} />
+      {loading && (
+        <p role="status" className="text-sm text-slate-500">
+          Loading analytics...
+        </p>
+      )}
 
-      <section>
-        <h3 className="mb-5 text-xl font-bold">Management modules</h3>
+      {error && (
+        <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {modules.map(module => (
-            <Link
-              key={module.href}
-              href={module.href}
-              className="group rounded-2xl border bg-white p-6 transition hover:border-green-300 hover:shadow-md"
-            >
-              <div className="flex items-center justify-between">
-                <div className="rounded-xl bg-green-50 p-3 text-green-800">
-                  <module.icon size={25} />
-                </div>
-
-                <ArrowUpRight
-                  size={18}
-                  className="text-slate-400 group-hover:text-green-800"
-                />
-              </div>
-
-              <h4 className="mt-5 font-bold">{module.name}</h4>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {module.description}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-    </div>
+      {children}
+    </section>
   );
 }
 
+export default function AdminDashboardPage() {
+  const {
+    summary, monthly, areas, centers,
+    loading, hasErrors, refreshAll
+  } = useAdminAnalytics();
 
-export const instant = false;
+  const months = monthly.data?.months.map(item => ({
+    ...item,
+    revenue: item.revenueMinor / 100
+  })) ?? [];
 
+  return (
+    <div className="min-w-0 space-y-6">
+
+      <AdminDashboardHeader
+        loading={loading}
+        hasErrors={hasErrors}
+        onRefresh={refreshAll}
+      />
+
+      <AdminLiveKpis
+        data={summary.data}
+        loading={summary.loading}
+        error={summary.error}
+        onRefresh={summary.refresh}
+      />
+
+      <div className="grid gap-4 lg:grid-cols-2">
+
+        <Panel title="Monthly waste collection"
+          loading={monthly.loading}
+          error={monthly.error}
+          retry={monthly.refresh}>
+
+          {monthly.data && (
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={months}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false}/>
+                  <XAxis dataKey="label" fontSize={10}/>
+                  <YAxis fontSize={11}/>
+                  <Tooltip/>
+                  <Bar dataKey="collectedWeight" name="Collected (kg)"
+                    fill="#34845C" radius={[5,5,0,0]}/>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Panel>
+
+        <Panel title="Monthly verified revenue (BDT)"
+          loading={monthly.loading}
+          error={monthly.error}
+          retry={monthly.refresh}>
+
+          {monthly.data && (
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={months}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false}/>
+                  <XAxis dataKey="label" fontSize={10}/>
+                  <YAxis fontSize={11}/>
+                  <Tooltip/>
+                  <Area type="monotone" dataKey="revenue"
+                    stroke="#123B2B" fill="#C4EE91"
+                    strokeWidth={2}/>
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Panel>
+
+        <Panel title="Request status distribution"
+          loading={summary.loading}
+          error={summary.error}
+          retry={summary.refresh}>
+
+          {summary.data?.statusDistribution.map(item => (
+            <div key={item.status} className="mb-4">
+              <div className="mb-2 flex justify-between text-xs">
+                <span>{item.status.replaceAll("_", " ")}</span>
+                <strong>{item.count}</strong>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div className="h-full rounded-full bg-green-600"
+                  style={{
+                    width: `${summary.data!.totalRequests
+                      ? item.count / summary.data!.totalRequests * 100
+                      : 0}%`
+                  }}/>
+              </div>
+            </div>
+          ))}
+
+          {summary.data?.totalRequests === 0 && (
+            <p className="text-sm text-slate-500">No requests yet.</p>
+          )}
+        </Panel>
+
+        <Panel title="Collected material distribution"
+          loading={summary.loading}
+          error={summary.error}
+          retry={summary.refresh}>
+
+          {summary.data?.materialDistribution.map(item => (
+            <div key={item.categoryId}
+              className="flex justify-between gap-3 border-b py-3 text-sm dark:border-white/10">
+              <span>{item.categoryName}</span>
+              <strong>{weight(item.weight)}</strong>
+            </div>
+          ))}
+
+          {summary.data?.materialDistribution.length === 0 && (
+            <p className="text-sm text-slate-500">No collection data yet.</p>
+          )}
+        </Panel>
+      </div>
+
+      <Panel title="Service area performance"
+        loading={areas.loading}
+        error={areas.error}
+        retry={areas.refresh}>
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {areas.data?.areas.map(area => (
+            <article key={area.areaId}
+              className="rounded-xl border p-4 dark:border-white/10">
+              <h3 className="font-bold">{area.areaName}</h3>
+              <p className="text-xs text-slate-500">{area.city}</p>
+              <p className="mt-4 text-xl font-bold text-green-700 dark:text-green-300">
+                {weight(area.collectedWeight)}
+              </p>
+              <p className="mt-2 text-sm">{area.totalRequests} requests</p>
+              <p className="text-sm">{money(area.revenueMinor)}</p>
+              <p className="mt-2 text-xs text-slate-500">
+                Completion: {area.completionRate?.toFixed(1) ?? "N/A"}%
+              </p>
+            </article>
+          ))}
+        </div>
+
+        {areas.data?.areas.length === 0 && (
+          <p className="text-sm text-slate-500">No area activity yet.</p>
+        )}
+      </Panel>
+
+      <Panel title="Recycling facility performance"
+        loading={centers.loading}
+        error={centers.error}
+        retry={centers.refresh}>
+
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {centers.data?.facilities.map(center => (
+            <article key={center.centerId}
+              className="rounded-xl border p-4 dark:border-white/10">
+              <h3 className="font-bold">{center.centerName}</h3>
+              <p className="text-xs text-slate-500">{center.city}</p>
+              <p className="mt-4 text-2xl font-bold text-green-700 dark:text-green-300">
+                {center.recoveryRate === null
+                  ? "N/A"
+                  : `${center.recoveryRate.toFixed(1)}%`}
+              </p>
+              <p className="text-xs text-slate-500">Recovery rate</p>
+              <p className="mt-3 text-sm">
+                {weight(center.totalCollected)} processed
+              </p>
+              <p className="text-sm">
+                {center.processedRequests} requests
+              </p>
+              <p className="mt-2 text-xs">
+                {center.archived ? "Archived" : center.active ? "Active" : "Inactive"}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        {centers.data?.facilities.length === 0 && (
+          <p className="text-sm text-slate-500">No facilities available.</p>
+        )}
+      </Panel>
+
+      <Panel title="Recent pickup requests"
+        loading={summary.loading}
+        error={summary.error}
+        retry={summary.refresh}>
+
+        <div className="divide-y dark:divide-white/10">
+          {summary.data?.recentRequests.map(request => (
+            <div key={request._id}
+              className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <div className="min-w-0">
+                <p className="break-all text-sm font-semibold">
+                  {request.requestNumber}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {request.customerName} · {request.areaName}
+                </p>
+              </div>
+              <span className="rounded-lg bg-green-50 px-3 py-2 text-xs text-green-800">
+                {request.status.replaceAll("_", " ")}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {summary.data?.recentRequests.length === 0 && (
+          <p className="text-sm text-slate-500">No recent requests.</p>
+        )}
+
+        <Link href="/admin/requests"
+          className="mt-4 inline-block text-sm font-semibold text-green-700 dark:text-green-300">
+          View all requests
+        </Link>
+      </Panel>
+    </div>
+  );
+}
