@@ -1,8 +1,10 @@
-﻿"use client";
+"use client";
 
 import Image from "next/image";
+import CollectionPayment from "@/components/customer/collection-payment";
 
-import { useEffect, useRef, useState } from "react";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import {
@@ -50,6 +52,10 @@ export default function LiveRequestDetails({
   const [cancelling, setCancelling] = useState(false);
 
   const cancelLock = useRef(false);
+
+    const refreshPayment = useCallback(() => {
+      setRevision(value => value + 1);
+    }, []);
 
   useEffect(() => {
     let active = true;
@@ -190,7 +196,7 @@ export default function LiveRequestDetails({
                   Final fee
                 </p>
                 <p className="mt-2 text-xl font-semibold">
-                  {request.finalFee === undefined
+                  {typeof request.finalFee !== "number"
                     ? "Not calculated"
                     : money(request.finalFee)}
                 </p>
@@ -247,7 +253,7 @@ export default function LiveRequestDetails({
                         </div>
 
                         <strong className="text-[#123b2b]">
-                          {money(item.estimatedWeight * item.pricePerKg)}
+                          {money((item.actualWeight ?? item.estimatedWeight) * item.pricePerKg)}
                         </strong>
 
                       </div>
@@ -342,6 +348,13 @@ export default function LiveRequestDetails({
 
             <aside className="space-y-6">
 
+              <CollectionPayment
+                key={request._id}
+                request={request}
+                onRefresh={refreshPayment}
+              />
+
+
               <section className="rounded-2xl border bg-white p-6">
 
                 <h2 className="flex items-center gap-2 font-semibold text-[#123b2b]">
@@ -427,4 +440,3 @@ export default function LiveRequestDetails({
     </div>
   );
 }
-
