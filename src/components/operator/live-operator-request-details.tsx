@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -7,6 +7,9 @@ import { toast } from "sonner";
 
 import {
   ArrowLeft,
+  ArrowRight,
+  Recycle,
+  CheckCircle2,
   CalendarDays,
   MapPin,
   Package,
@@ -710,6 +713,81 @@ export default function LiveOperatorRequestDetails({
                     </button>
 
                   )}
+
+                </section>
+
+              )}
+
+              {request.status === "PAID" &&
+                request.paymentStatus === "PAID" &&
+                request.processingStatus === "PENDING" && (
+
+                <section className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
+
+                  <div className="flex items-center gap-2">
+                    <Recycle size={22} />
+
+                    <h3 className="text-lg font-bold">
+                      Ready for Recycling
+                    </h3>
+                  </div>
+
+                  <p className="text-sm leading-relaxed text-emerald-800">
+                    Payment has been verified.
+                    Allocate collected materials for recycling,
+                    reuse and responsible disposal.
+                  </p>
+
+                  <div className="rounded-xl bg-white p-4">
+
+                    <p className="text-xs text-slate-500">
+                      Total collected weight
+                    </p>
+
+                    <p className="mt-1 text-2xl font-bold">
+                      {request.items.reduce(
+                        (sum, item) =>
+                          sum + (item.actualWeight ?? 0),
+                        0
+                      ).toFixed(2)} kg
+                    </p>
+
+                  </div>
+
+                  <Link
+                    href={`/operator/recycling?request=${encodeURIComponent(request._id)}`}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#123B2B] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
+                  >
+                    <Recycle size={18} />
+                    Start Recycling
+                    <ArrowRight size={17} />
+                  </Link>
+
+                  <p className="text-xs text-emerald-700">
+                    Final submission is subject to server validation
+                    and processing availability.
+                  </p>
+
+                </section>
+
+              )}
+
+              {request.status === "COMPLETED" &&
+                request.processingStatus === "PROCESSED" && (
+
+                <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
+
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 size={22} />
+
+                    <h3 className="font-bold">
+                      Recycling Completed
+                    </h3>
+                  </div>
+
+                  <p className="mt-3 text-sm text-emerald-800">
+                    This collection has been processed successfully.
+                  </p>
 
                 </section>
 
