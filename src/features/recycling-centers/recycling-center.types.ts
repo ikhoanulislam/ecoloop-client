@@ -1,4 +1,4 @@
-﻿export interface RecyclingCenter {
+export interface RecyclingCenter {
   _id: string;
   name: string;
   city: string;
@@ -51,4 +51,23 @@ export type ActiveRecyclingCenter = Pick<
 export interface ActiveRecyclingCenterResponse {
   success: boolean;
   data: ActiveRecyclingCenter[];
+}
+
+export interface CenterPerformance {
+  centerId: string;
+  centerName: string;
+  city: string;
+  active: boolean;
+  processedRequests: number;
+  totalCollected: number;
+  totalRecycled: number;
+  totalReused: number;
+  totalDisposed: number;
+  totalRecovered: number;
+  recoveryRate: number;
+  lastProcessedAt: string | null;
+  hasHistoricalRecords: boolean;
+  eligibleForPermanentDeletion: boolean;
+  permanentDeletionEnabled: boolean;
+  canPermanentlyDelete: boolean;
 }

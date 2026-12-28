@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useCallback,
@@ -26,11 +26,13 @@ import {
 
 import { toast } from "sonner";
 
+import CategoryStatusDialog from "./category-status-dialog";
+
 import {
   getAdminCategories,
   createCategory,
   updateCategory,
-  deactivateCategory,
+
   uploadCategoryImage
 } from "../../features/categories/category.api";
 
@@ -100,6 +102,14 @@ export default function CategoryManager() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Category | null>(null);
   const [form, setForm] = useState(emptyForm);
+
+  const [confirmation, setConfirmation] =
+    useState<Category | null>(null);
+
+  const [confirmationError, setConfirmationError] =
+    useState("");
+
+  const mutationLock = useRef(false);
 
   const requestId = useRef(0);
   const editorRef = useRef<HTMLElement>(null);
@@ -283,46 +293,95 @@ export default function CategoryManager() {
     }
   }
 
-  async function toggleActive(category: Category) {
+  function toggleActive(category: Category) {
 
-    if (changing) return;
+    if (mutationLock.current || saving || uploading) return;
 
-    if (!window.confirm(
-      `${category.active ? "Deactivate" : "Activate"} ${category.name}?`
-    )) return;
+    setConfirmationError("");
+
+    setConfirmation(category);
+
+  }
+
+  async function confirmStatusChange() {
+
+    if (!confirmation || mutationLock.current) return;
+
+    const category = confirmation;
+
+    mutationLock.current = true;
 
     setChanging(category._id);
 
+    setConfirmationError("");
+
     try {
 
-      if (category.active) {
-        await deactivateCategory(category._id);
-      } else {
-        await updateCategory(category._id, {
-          active: true
-        });
-      }
+      await updateCategory(category._id, {
+
+        active: !category.active
+
+      });
 
       toast.success(
+
         category.active
-          ? "Category deactivated"
-          : "Category activated"
+
+          ? "Category deactivated successfully"
+
+          : "Category activated successfully"
+
       );
+
+      setConfirmation(null);
 
       await load();
 
     } catch (error) {
 
-      toast.error(message(error));
+      setConfirmationError(message(error));
 
     } finally {
 
+      mutationLock.current = false;
+
       setChanging(null);
+
     }
+
   }
 
+
   return (
-    <div className="space-y-6 text-slate-900">
+    <div className="space-y-6 text-slate-900 dark:text-slate-100">
+
+      {confirmation && (
+
+        <CategoryStatusDialog
+
+          category={confirmation}
+
+          busy={changing !== null}
+
+          error={confirmationError}
+
+          onCancel={() => {
+
+            if (!mutationLock.current) {
+
+              setConfirmation(null);
+
+              setConfirmationError("");
+
+            }
+
+          }}
+
+          onConfirm={() => void confirmStatusChange()}
+
+        />
+
+      )}
 
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -547,7 +606,7 @@ export default function CategoryManager() {
                         </button>
 
                         <button
-                          disabled={changing !== null}
+                          disabled={changing !== null || saving || uploading}
                           onClick={() => void toggleActive(category)}
                           className="text-xs font-semibold text-green-800 disabled:opacity-40"
                         >

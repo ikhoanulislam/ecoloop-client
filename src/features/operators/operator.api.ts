@@ -1,4 +1,4 @@
-﻿import { apiRequest } from "@/lib/api-client";
+import { apiRequest } from "@/lib/api-client";
 
 import type {
   Operator,
@@ -60,4 +60,20 @@ export function updateOperatorStatus(
     },
     true
   );
+}
+
+export function getOperatorWorkload(
+  id: string,
+  signal?: AbortSignal
+) {
+
+  return apiRequest<{
+    success: boolean;
+    data: import("./operator.types").OperatorWorkload;
+  }>(
+    `/api/operators/${encodeURIComponent(id)}/workload`,
+    { signal },
+    true
+  );
+
 }

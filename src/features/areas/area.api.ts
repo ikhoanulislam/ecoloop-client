@@ -1,4 +1,4 @@
-﻿import { apiRequest } from "@/lib/api-client";
+import { apiRequest } from "@/lib/api-client";
 
 import type {
   ServiceArea,
@@ -64,6 +64,20 @@ export function deactivateArea(id: string) {
   return apiRequest<{ success: boolean; data: ServiceArea }>(
     `/api/areas/${encodeURIComponent(id)}`,
     { method: "DELETE" },
+    true
+  );
+}
+
+export function getAreaDependencies(
+  id: string,
+  signal?: AbortSignal
+) {
+  return apiRequest<{
+    success: boolean;
+    data: import("./area.types").AreaDependencies;
+  }>(
+    `/api/areas/${encodeURIComponent(id)}/dependencies`,
+    { signal },
     true
   );
 }

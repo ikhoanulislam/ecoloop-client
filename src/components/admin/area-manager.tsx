@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 
@@ -9,11 +9,12 @@ import {
 
 import { toast } from "sonner";
 
+import AreaDependencyDialog from "./area-dependency-dialog";
+
 import {
   getAdminAreas,
   createArea,
-  updateArea,
-  deactivateArea
+  updateArea
 } from "@/features/areas/area.api";
 
 import type {
@@ -55,13 +56,14 @@ export default function AreaManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [changing, setChanging] = useState("");
+  const [selectedArea, setSelectedArea] =
+    useState<ServiceArea | null>(null);
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<ServiceArea | null>(null);
   const [form, setForm] = useState<AreaInput>(emptyForm);
 
-  const busy = saving || Boolean(changing);
+  const busy = saving || Boolean(selectedArea);
 
   function reload() {
     setRevision(value => value + 1);
@@ -188,7 +190,11 @@ export default function AreaManager() {
     try {
 
       if (editing) {
-        await updateArea(editing._id, payload);
+        await updateArea(editing._id, {
+          name: payload.name,
+          city: payload.city,
+          description: payload.description
+        });
         toast.success("Service area updated.");
       } else {
         await createArea(payload);
@@ -214,45 +220,30 @@ export default function AreaManager() {
     }
   }
 
-  async function toggle(area: ServiceArea) {
+  function toggle(area: ServiceArea) {
 
     if (busy) return;
 
-    if (!window.confirm(
-      `${area.active ? "Deactivate" : "Activate"} ${area.name}?`
-    )) return;
+    setSelectedArea(area);
 
-    setChanging(area._id);
-
-    try {
-
-      if (area.active) {
-        await deactivateArea(area._id);
-      } else {
-        await updateArea(area._id, { active: true });
-      }
-
-      toast.success(
-        area.active ? "Area deactivated." : "Area activated."
-      );
-
-      reload();
-
-    } catch (error) {
-
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Unable to change area status."
-      );
-
-    } finally {
-      setChanging("");
-    }
   }
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
+
+      {selectedArea && (
+
+        <AreaDependencyDialog
+          key={selectedArea._id}
+          area={selectedArea}
+          onClose={() => setSelectedArea(null)}
+          onUpdated={() => {
+            setSelectedArea(null);
+            reload();
+          }}
+        />
+
+      )}
 
       <header className="flex flex-wrap items-center justify-between gap-5">
         <div>
@@ -361,11 +352,14 @@ export default function AreaManager() {
               <label className="flex items-center gap-3 text-sm">
                 <input
                   type="checkbox"
+                  disabled={Boolean(editing)}
                   checked={form.active}
                   onChange={e => setForm(p => ({ ...p, active: e.target.checked }))}
                   className="h-4 w-4 accent-[#123b2b]"
                 />
-                Available for customer pickups
+                {editing
+                  ? "Change availability from View coverage"
+                  : "Available for customer pickups"}
               </label>
 
             </fieldset>
@@ -548,11 +542,7 @@ export default function AreaManager() {
                           onClick={() => toggle(area)}
                           className="rounded-lg border px-3 py-2 text-xs disabled:opacity-40"
                         >
-                          {changing === area._id
-                            ? "Updating..."
-                            : area.active
-                              ? "Deactivate"
-                              : "Activate"}
+                          View coverage
                         </button>
 
                       </div>

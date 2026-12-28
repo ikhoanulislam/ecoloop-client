@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -104,7 +104,13 @@ export default function RecyclingCenterForm({
 
     try {
       if (center) {
-        await updateRecyclingCenter(center._id, input);
+        await updateRecyclingCenter(center._id, {
+          name: input.name,
+          city: input.city,
+          address: input.address,
+          contact: input.contact,
+          description: input.description
+        });
       } else {
         await createRecyclingCenter(input);
       }
@@ -262,6 +268,7 @@ export default function RecyclingCenterForm({
           <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
             <input
               type="checkbox"
+              disabled={Boolean(center)}
               checked={active}
               onChange={(e) => setActive(e.target.checked)}
               className="h-5 w-5 accent-emerald-700"
@@ -273,7 +280,9 @@ export default function RecyclingCenterForm({
               </span>
 
               <span className="block text-xs text-neutral-500">
-                Available for operator selection
+                {center
+                  ? "Change availability from Performance"
+                  : "Available for operator selection"}
               </span>
             </span>
           </label>

@@ -1,4 +1,4 @@
-﻿import { apiRequest } from "@/lib/api-client";
+import { apiRequest } from "@/lib/api-client";
 
 import type {
   RecyclingCenterInput,
@@ -69,6 +69,20 @@ export function getActiveRecyclingCenters() {
   return apiRequest<ActiveRecyclingCenterResponse>(
     OPERATOR_BASE,
     {},
+    true
+  );
+}
+
+export function getCenterPerformance(
+  id: string,
+  signal?: AbortSignal
+) {
+  return apiRequest<{
+    success: boolean;
+    data: import("./recycling-center.types").CenterPerformance;
+  }>(
+    `${ADMIN_BASE}/${encodeURIComponent(id)}/performance`,
+    { signal },
     true
   );
 }

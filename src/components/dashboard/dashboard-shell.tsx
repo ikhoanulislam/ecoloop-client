@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -13,12 +13,14 @@ type Props = {
   children: ReactNode;
   role: UserRole;
   name?: string;
+  userId?: string;
 };
 
 export default function DashboardShell({
   children,
   role,
-  name
+  name,
+  userId
 }: Props) {
 
   const [open, setOpen] = useState(false);
@@ -88,6 +90,7 @@ export default function DashboardShell({
         <DashboardHeader
           role={role}
           name={name}
+          userId={userId}
           onMenuClick={() => setOpen(true)}
         />
 

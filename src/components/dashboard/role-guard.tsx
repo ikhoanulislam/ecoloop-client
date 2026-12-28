@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
@@ -23,7 +23,7 @@ function SessionGuard({ role, children }: RoleGuardProps) {
   const { data, isPending, error } = authClient.useSession();
 
   const user = data?.user as
-    | { name?: string; role?: unknown }
+    | { id?: string; name?: string; role?: unknown }
     | undefined;
 
   const actualRole = user?.role;
@@ -77,7 +77,7 @@ function SessionGuard({ role, children }: RoleGuardProps) {
   }
 
   return (
-    <DashboardShell role={role} name={user.name}>
+    <DashboardShell role={role} name={user.name} userId={user.id}>
       {children}
     </DashboardShell>
   );

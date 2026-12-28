@@ -1,11 +1,10 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import NotificationBell from "@/components/notifications/notification-bell";
 
 import {
-  Bell,
   Menu,
   ChevronRight,
   UserRound
@@ -17,17 +16,19 @@ import type { UserRole } from "@/types/auth";
 type Props = {
   role: UserRole;
   name?: string;
+  userId?: string;
   onMenuClick: () => void;
 };
 
 export default function DashboardHeader({
   role,
   name,
+  userId,
   onMenuClick
 }: Props) {
 
   const pathname = usePathname();
-  const [notifications, setNotifications] = useState(false);
+
 
   const current = [...dashboardNavigation[role]]
     .sort((a, b) => b.href.length - a.href.length)
@@ -68,36 +69,13 @@ export default function DashboardHeader({
 
       <div className="flex shrink-0 items-center gap-3 md:gap-5">
 
-        <div className="relative">
-
-          <button
-            type="button"
-            aria-label="Notifications"
-            aria-expanded={notifications}
-            onClick={() => setNotifications(v => !v)}
-            onKeyDown={event => {
-              if (event.key === "Escape") setNotifications(false);
-            }}
-            className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 text-[#123b2b]"
-          >
-            <Bell size={20}/>
-          </button>
-
-          {notifications && (
-
-            <div className="absolute right-0 top-full mt-3 w-64 rounded-2xl border bg-white p-5 shadow-xl">
-
-              <p className="font-semibold">Notifications</p>
-
-              <p className="mt-4 text-sm leading-6 text-slate-500">
-                Live notifications are not connected yet.
-              </p>
-
-            </div>
-
-          )}
-
-        </div>
+        {userId && (
+          <NotificationBell
+            key={`${role}:${userId}`}
+            userId={userId}
+            role={role}
+          />
+        )}
 
         {role === "customer" ? (
 

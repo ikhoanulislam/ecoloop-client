@@ -1,4 +1,4 @@
-﻿export type Operator = {
+export type Operator = {
   _id: string;
   name: string;
   email: string;
@@ -33,4 +33,14 @@ export type OperatorListResponse = {
     total: number;
     totalPages: number;
   };
+};
+
+export type OperatorWorkload = {
+  totalAssigned: number;
+  outstandingAssignments: number;
+  completedRequests: number;
+  pendingRecycling: number;
+  recyclingRecords: number;
+  hasHistoricalRecords: boolean;
+  canDeactivate: boolean;
 };

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 
@@ -17,11 +17,12 @@ import {
 
 import { toast } from "sonner";
 
+import OperatorWorkloadDialog from "./operator-workload-dialog";
+
 import {
   getOperators,
   createOperator,
-  updateOperator,
-  updateOperatorStatus
+  updateOperator
 } from "@/features/operators/operator.api";
 
 import type {
@@ -59,13 +60,14 @@ export default function OperatorManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [changing, setChanging] = useState("");
+  const [selectedOperator, setSelectedOperator] =
+    useState<Operator | null>(null);
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Operator | null>(null);
   const [form, setForm] = useState(emptyForm);
 
-  const busy = saving || Boolean(changing);
+  const busy = saving || Boolean(selectedOperator);
 
   function reload() {
     setRevision(value => value + 1);
@@ -223,40 +225,39 @@ export default function OperatorManager() {
     }
   }
 
-  async function toggle(operator: Operator) {
+  function toggle(operator: Operator) {
 
     if (busy) return;
 
-    const active = operator.active === false;
+    setSelectedOperator(operator);
 
-    if (!window.confirm(
-      `${active ? "Activate" : "Deactivate"} ${operator.name}?`
-    )) return;
-
-    setChanging(operator._id);
-
-    try {
-      await updateOperatorStatus(operator._id, active);
-
-      toast.success(
-        active ? "Operator activated." : "Operator deactivated."
-      );
-
-      reload();
-
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Unable to update account status."
-      );
-    } finally {
-      setChanging("");
-    }
   }
+
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
+
+      {selectedOperator && (
+
+        <OperatorWorkloadDialog
+
+          key={selectedOperator._id}
+
+          operator={selectedOperator}
+
+          onClose={() => setSelectedOperator(null)}
+
+          onUpdated={() => {
+
+            setSelectedOperator(null);
+
+            reload();
+
+          }}
+
+        />
+
+      )}
 
       <header className="flex flex-wrap items-center justify-between gap-5">
 
@@ -576,11 +577,7 @@ export default function OperatorManager() {
                           onClick={() => toggle(operator)}
                           className="rounded-lg border px-3 py-2 text-xs font-medium disabled:opacity-40"
                         >
-                          {changing === operator._id
-                            ? "Updating..."
-                            : operator.active === false
-                              ? "Activate"
-                              : "Deactivate"}
+                          View workload
                         </button>
 
                       </div>

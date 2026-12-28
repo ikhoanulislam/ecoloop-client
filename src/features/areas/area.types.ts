@@ -1,4 +1,4 @@
-﻿export type ServiceArea = {
+export type ServiceArea = {
   _id: string;
   name: string;
   city: string;
@@ -32,4 +32,21 @@ export type AreaListResponse = {
     total: number;
     totalPages: number;
   };
+};
+
+export type AreaDependencies = {
+  areaId: string;
+  areaName: string;
+  city: string;
+  active: boolean;
+  totalRequests: number;
+  completedRequests: number;
+  cancelledRequests: number;
+  rejectedRequests: number;
+  outstandingRequests: number;
+  hasHistoricalRecords: boolean;
+  eligibleForPermanentDeletion: boolean;
+  permanentDeletionEnabled: boolean;
+  canPermanentlyDelete: boolean;
+  recommendedAction: "deactivate" | "eligible-for-deletion";
 };

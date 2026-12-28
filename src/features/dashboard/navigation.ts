@@ -1,5 +1,6 @@
-﻿import {
+import {
   LayoutDashboard,
+  Bell,
   Truck,
   ClipboardList,
   Wallet,
@@ -28,6 +29,7 @@ export const dashboardNavigation: Record<
     { label: "Request Pickup", href: "/dashboard/request-pickup", icon: Truck },
     { label: "My Requests", href: "/dashboard/requests", icon: ClipboardList },
     { label: "Payments", href: "/dashboard/payments", icon: Wallet },
+    { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
     { label: "My Profile", href: "/dashboard/profile", icon: UserRound },
   ],
 
@@ -35,6 +37,7 @@ export const dashboardNavigation: Record<
     { label: "Overview", href: "/operator/dashboard", icon: LayoutDashboard },
     { label: "Assigned Requests", href: "/operator/requests", icon: ClipboardList },
     { label: "Recycling", href: "/operator/recycling", icon: Recycle },
+    { label: "Notifications", href: "/operator/notifications", icon: Bell },
   ],
 
   admin: [
@@ -43,5 +46,6 @@ export const dashboardNavigation: Record<
     { label: "Waste Categories", href: "/admin/categories", icon: Layers3 },
     { label: "Operators", href: "/admin/operators", icon: Users },
     { label: "Service Areas", href: "/admin/areas", icon: MapPin },
+    { label: "Notifications", href: "/admin/notifications", icon: Bell },
   ],
 };

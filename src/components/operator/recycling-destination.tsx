@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 
@@ -24,6 +24,7 @@ interface Props {
   notes: string;
   onCenterChange: (centerId: string) => void;
   onNotesChange: (notes: string) => void;
+  onVerificationChange: (verified: boolean) => void;
   disabled?: boolean;
 }
 
@@ -32,6 +33,7 @@ export default function RecyclingDestination({
   notes,
   onCenterChange,
   onNotesChange,
+  onVerificationChange,
   disabled = false,
 }: Props) {
   const [centers, setCenters] = useState<
@@ -81,6 +83,19 @@ export default function RecyclingDestination({
   const selectedCenter = centers.find(
     (center) => center._id === centerId
   );
+
+  useEffect(() => {
+    onVerificationChange(
+      !centerId ||
+      (!loading && !error && Boolean(selectedCenter))
+    );
+  }, [
+    centerId,
+    loading,
+    error,
+    selectedCenter,
+    onVerificationChange,
+  ]);
 
   const unavailable =
     !loading &&

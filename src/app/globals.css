@@ -1659,3 +1659,38 @@ body {
     --font-geist: var(--font-geist-sans);
 }
 
+
+/* EcoLoop Release Polish */
+
+html {
+  scroll-padding-top: 90px;
+}
+
+img, video {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+
+  input, select, textarea {
+    font-size: 16px;
+  }
+
+  dialog {
+    max-width: calc(100vw - 24px);
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .recharts-responsive-container {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
