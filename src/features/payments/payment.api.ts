@@ -1,4 +1,4 @@
-﻿import { apiRequest } from "@/lib/api-client";
+import { apiRequest } from "@/lib/api-client";
 
 import type {
   CheckoutResult,
@@ -107,4 +107,14 @@ export function redirectToCheckout(
   }
 
   window.location.assign(url.href);
+}
+
+export async function getPaymentSummary() {
+  return apiRequest<
+    import("./payment.types").PaymentSummaryResponse
+  >(
+    "/api/payments/summary",
+    { method: "GET" },
+    true
+  );
 }

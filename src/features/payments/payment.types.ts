@@ -1,4 +1,4 @@
-﻿export type PaymentAttemptStatus =
+export type PaymentAttemptStatus =
   | "CREATING"
   | "PENDING"
   | "PAID"
@@ -77,4 +77,17 @@ export function formatPaymentAmount(
     currencyDisplay: "code",
     minimumFractionDigits: 2
   }).format(amountMinor / 100);
+}
+
+export interface PaymentSummary {
+  currency: "bdt";
+  totalPaidMinor: number;
+  paidRequests: number;
+  outstandingMinor: number;
+  outstandingRequests: number;
+}
+
+export interface PaymentSummaryResponse {
+  success: boolean;
+  data: PaymentSummary;
 }
