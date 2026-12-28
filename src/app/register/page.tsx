@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -41,6 +41,7 @@ export default function RegisterPage() {
         name: values.name,
         email: values.email,
         password: values.password,
+        phone: values.phone,
       });
 
       if (result.error) {
@@ -110,6 +111,25 @@ export default function RegisterPage() {
 
           {errors.email && (
             <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="phone" className="mb-2 block text-sm font-semibold">
+            Mobile number
+          </label>
+          <input
+            {...register("phone")}
+            id="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="01XXXXXXXXX"
+            className={inputClass}
+          />
+          {errors.phone && (
+            <p className="mt-1 text-xs text-red-600">
+              {errors.phone.message}
+            </p>
           )}
         </div>
 

@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 export const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),
@@ -14,6 +14,11 @@ export const registerSchema = z.object({
     .regex(/[A-Z]/, "Include an uppercase letter")
     .regex(/[a-z]/, "Include a lowercase letter")
     .regex(/[0-9]/, "Include a number"),
+
+  phone: z.string().trim().regex(
+    /^(?:\+8801[3-9]\d{8}|01[3-9]\d{8})$/,
+    "Enter a valid Bangladesh mobile number"
+  ),
 
   confirmPassword: z.string(),
 
