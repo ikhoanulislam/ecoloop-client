@@ -1,73 +1,112 @@
-﻿# EcoLoop
+﻿# EcoLoop — Smart Waste Collection & Recycling Platform
 
-### Collect. Recycle. Renew.
+**Collect. Recycle. Renew.**
 
-A smart waste collection and recycling platform designed
-to simplify responsible waste management.
+EcoLoop is a role-based waste management platform designed
+to connect customers, collection operators and administrators
+through a centralized digital recycling ecosystem.
 
-## Features
+## Live Links
 
-- Responsive sustainability-focused public website
-- Interactive waste category directory
-- Multi-step waste pickup request interface
-- Customer, Operator and Admin dashboards
-- Request tracking and recycling management interfaces
-- EcoAI sustainability assistant interface
-- Responsive mobile navigation
-- Interactive charts and animations
+- Website: https://ecoloop-client-ten.vercel.app
+- Backend: https://ecoloop-server-rosy.vercel.app
+- API Health: https://ecoloop-server-rosy.vercel.app/api/health
+- Server Repository: https://github.com/ikhoanulislam/ecoloop-server
+
+## Core Features
+
+- Role-based authentication and protected dashboards
+- Email/password authentication and Google sign-in
+- Dynamic waste categories and service areas
+- Multi-category waste pickup requests
+- Waste collection scheduling and operator assignment
+- Estimated and actual weight-based pricing
+- Stripe test-mode payment integration
+- Recycling records and material recovery calculations
+- Recycling center management
+- Administrative analytics and reporting
+- Customer, operator and admin notifications
+- Customer profile and account management
+- EcoAI waste management assistant
+- Responsive interface with dark mode support
+
+## User Roles
+
+### Customer
+- Submit and track waste pickup requests
+- View collection details and payment information
+- Manage personal account information
+- Monitor personal recycling impact
+
+### Operator
+- Manage assigned collection requests
+- Schedule pickups and record actual waste weights
+- Record recycling and material recovery information
+
+### Administrator
+- Manage waste categories, operators and service areas
+- Review, approve and assign pickup requests
+- Manage recycling centers
+- Monitor platform analytics and revenue
 
 ## Technology Stack
 
-- Next.js App Router
-- TypeScript
-- Tailwind CSS
-- Motion
-- Lucide React
-- Recharts
-- React Hook Form
-- Zod
-- Better Auth client
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Styling | Tailwind CSS |
+| Animation | Motion |
+| Backend | Express.js, Node.js |
+| Database | MongoDB, Mongoose |
+| Authentication | Better Auth, JWT |
+| Payments | Stripe |
+| Image Storage | Cloudinary |
+| AI | Google Gemini |
+| Analytics | Recharts |
+| Deployment | Vercel |
 
-## Getting Started
+## Local Development
 
-Install dependencies:
+Clone the repository:
 
+    git clone https://github.com/ikhoanulislam/ecoloop-client.git
+    cd ecoloop-client
     npm install
 
-Start the development server:
-
-    npm run dev
-
-Open http://localhost:3000.
-
-## Environment Variables
-
-Create a local .env.local file.
+Create a `.env.local` file:
 
     NEXT_PUBLIC_APP_NAME=EcoLoop
     NEXT_PUBLIC_APP_URL=http://localhost:3000
     NEXT_PUBLIC_API_URL=http://localhost:5000
     NEXT_PUBLIC_DASHBOARD_PREVIEW=false
 
-Never commit private credentials or server API keys.
+Start the development server:
 
-## Production Build
+    npm run dev
+
+Production build:
 
     npm run build
-    npm run start
 
-## Project Status
+## Security
 
-Frontend interfaces are implemented.
-Backend integration, live authentication, database operations,
-payments and Gemini configuration are under development.
+EcoLoop uses server-side role checks, authenticated API
+requests, resource ownership checks, payment verification
+and transactional database operations.
 
-Demo data is used in selected development interfaces.
+Historical records are preserved through safe deactivation.
+Permanent deletion is currently restricted.
 
-## Design Philosophy
+## Release Notes
 
-Accessible, responsive and intuitive digital experiences
-for responsible waste collection and recycling.
+Stripe operates in test mode. Production availability of
+external integrations depends on valid service configuration.
 
----
-EcoLoop - Collect. Recycle. Renew.
+## Developer
+
+IKHOANUL ISLAM
+
+GitHub: https://github.com/ikhoanulislam
+
+Developed as Assignment 10 — Smart Waste Collection
+& Recycling Platform.
